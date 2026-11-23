@@ -33,7 +33,7 @@ public interface MerchantConfigRepository extends JpaRepository<MerchantConfig, 
     @Modifying
     @Query("DELETE FROM MerchantConfig m WHERE m.merchant NOT IN :merchants")
     @Transactional
-    void deleteAllByMerchantNotIn(@Param("merchants") List<Merchant> merchants);
+    int deleteAllByMerchantNotIn(@Param("merchants") List<Merchant> merchants);
 
 
 }

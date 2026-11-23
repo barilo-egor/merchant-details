@@ -29,6 +29,13 @@ public class ApiMerchantConfigService {
 
     public List<ApiMerchantConfigDTO> findAllAndCreateIfNotExist(UUID ownerId) {
         Objects.requireNonNull(ownerId, "ownerId must not be null");
+        // Мерчанты, удалённые из enum (переименования), остаются строками в таблице:
+        // @Enumerated(STRING) не смапит старое имя и чтение конфигов владельца упадёт.
+        // Чистим такие строки перед чтением — удаление из enum больше ничего не требует.
+        int deleted = repository.deleteAllByOwnerIdAndMerchantNotIn(ownerId, List.of(Merchant.values()));
+        if (deleted > 0) {
+            log.warn("Удалены конфиги мерчантов, отсутствующих в enum, для ownerId={}: {}", ownerId, deleted);
+        }
         List<ApiMerchantConfigDTO> configs = repository.findAllByOwnerIdOrderByMerchantOrderAsc(ownerId);
         if (configs.size() == Merchant.values().length) {
             return configs;

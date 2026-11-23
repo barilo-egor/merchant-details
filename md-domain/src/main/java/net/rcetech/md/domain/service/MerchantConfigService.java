@@ -1,6 +1,7 @@
 package net.rcetech.md.domain.service;
 
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +28,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class MerchantConfigService {
 
     private static final String NOT_FOUND = " not found";
@@ -47,6 +49,13 @@ public class MerchantConfigService {
 
     @PostConstruct
     public void init() {
+        // Мерчанты, удалённые из enum (переименования), остаются строками в таблице:
+        // @Enumerated(STRING) не смапит старое имя и чтение списка конфигов упадёт.
+        // Чистим такие строки до создания отсутствующих и до любых чтений.
+        int deleted = repository.deleteAllByMerchantNotIn(List.of(Merchant.values()));
+        if (deleted > 0) {
+            log.warn("Удалены конфиги мерчантов, отсутствующих в enum: {}", deleted);
+        }
         for (Merchant merchant : Merchant.values()) {
             Optional<MerchantConfig> merchantConfig = getMerchantConfig(merchant);
             if (merchantConfig.isEmpty()) {

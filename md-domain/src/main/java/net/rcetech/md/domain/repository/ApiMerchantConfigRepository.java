@@ -37,6 +37,11 @@ public interface ApiMerchantConfigRepository extends JpaRepository<ApiMerchantCo
     @Transactional
     void deleteAllByMerchantNotIn(@Param("merchants") List<Merchant> merchants);
 
+    @Modifying
+    @Query("DELETE FROM ApiMerchantConfig m WHERE m.ownerId = :ownerId AND m.merchant NOT IN :merchants")
+    @Transactional
+    int deleteAllByOwnerIdAndMerchantNotIn(@Param("ownerId") UUID ownerId, @Param("merchants") List<Merchant> merchants);
+
     List<ApiMerchantConfig> findAllByMerchantInAndOwnerIdAndIsOnTrue(Set<Merchant> merchants, UUID ownerId);
 
     Optional<ApiMerchantConfig> findByOwnerIdAndMerchantOrder(UUID ownerId, Integer merchantOrder);

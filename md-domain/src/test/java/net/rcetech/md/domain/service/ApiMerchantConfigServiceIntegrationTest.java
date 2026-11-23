@@ -2,6 +2,7 @@ package net.rcetech.md.domain.service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.transaction.annotation.Transactional;
 import tgb.cryptoexchange.commons.enums.Merchant;
 import net.rcetech.md.domain.AbstractDataJpaTest;
@@ -24,6 +25,9 @@ class ApiMerchantConfigServiceIntegrationTest extends AbstractDataJpaTest {
 
     @Autowired
     private ApiMerchantConfigRepository repository;
+
+    @Autowired
+    private TestEntityManager testEntityManager;
 
     @Test
     void findAllAndCreateIfNotExistShouldCreateConfigsOnceAndReturnThemOnNextCall() {
@@ -75,5 +79,34 @@ class ApiMerchantConfigServiceIntegrationTest extends AbstractDataJpaTest {
 
         assertEquals(other.merchantOrder(), updated.merchantOrder());
         assertEquals(target.merchantOrder(), repository.findDtoById(other.id()).orElseThrow().merchantOrder());
+    }
+
+    @Test
+    void findAllAndCreateIfNotExistShouldDeleteConfigsOfMerchantsRemovedFromEnum() {
+        UUID ownerId = UUID.randomUUID();
+        // Строка мерчанта, которого больше нет в enum (как EXTASY_PAY_QR после переименования):
+        // через JPA её не вставить — @Enumerated не смапит имя, поэтому нативным INSERT.
+        testEntityManager.getEntityManager()
+                .createNativeQuery("""
+                        INSERT INTO api_merchant_config (is_on, merchant, max_amount, min_amount, merchant_order, owner_id)
+                        VALUES (false, 'NOT_IN_ENUM_MERCHANT', 5000, 1, 1, ?1)
+                        """)
+                .setParameter(1, ownerId)
+                .executeUpdate();
+
+        List<ApiMerchantConfigDTO> configs = service.findAllAndCreateIfNotExist(ownerId);
+
+        assertAll(
+                () -> assertEquals(Merchant.values().length, configs.size()),
+                () -> assertEquals((long) Merchant.values().length, configsInDb(ownerId))
+        );
+    }
+
+    private long configsInDb(UUID ownerId) {
+        Object count = testEntityManager.getEntityManager()
+                .createNativeQuery("SELECT COUNT(*) FROM api_merchant_config WHERE owner_id = ?1")
+                .setParameter(1, ownerId)
+                .getSingleResult();
+        return ((Number) count).longValue();
     }
 }
