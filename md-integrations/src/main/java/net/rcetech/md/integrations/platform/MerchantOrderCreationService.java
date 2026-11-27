@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -130,7 +131,7 @@ public abstract class MerchantOrderCreationService<T extends MerchantDetailsResp
     }
 
     private String shortenResponse(String responseBody) {
-        if (responseBody == null || responseBody.isBlank()) {
+        if (!StringUtils.hasText(responseBody)) {
             return NO_VALUE;
         }
         String oneLine = responseBody.replaceAll("\\s*\\R\\s*", " ").strip();

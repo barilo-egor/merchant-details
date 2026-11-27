@@ -9,6 +9,7 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.grpc.server.service.GrpcService;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.util.StringUtils;
 import tgb.cryptoexchange.commons.enums.Merchant;
 import net.rcetech.md.app.grpc.generated.*;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
@@ -151,7 +152,7 @@ public class ApiDetailsRequestControllerGrpc extends ApiDetailsRequestServiceGrp
     }
 
     private Merchant parseMerchant(String merchantName) {
-        if (merchantName == null || merchantName.isBlank()) {
+        if (!StringUtils.hasText(merchantName)) {
             throw new IllegalArgumentException("Merchant name is empty");
         }
         return Merchant.valueOf(merchantName);

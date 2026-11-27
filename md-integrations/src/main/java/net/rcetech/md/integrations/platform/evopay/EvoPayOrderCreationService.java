@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpServerErrorException;
@@ -12,6 +13,7 @@ import tgb.cryptoexchange.commons.enums.Merchant;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
+import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
 import net.rcetech.md.integrations.properties.EvoPayProperties;
 import net.rcetech.md.integrations.service.SleepingService;
@@ -125,6 +127,7 @@ public class EvoPayOrderCreationService extends MerchantOrderCreationService<Res
     @Override
     protected Request body(OrderCreationRequest detailsRequest) {
         Request request = new Request();
+        request.setFiatCurrencyCode(PlatformCurrencies.code(getMerchant()));
         request.setCustomId(UUID.randomUUID().toString());
         request.setFiatSum(detailsRequest.getAmount());
         Method method = parseMethod(detailsRequest.getMethod(), Method.class);
@@ -137,8 +140,7 @@ public class EvoPayOrderCreationService extends MerchantOrderCreationService<Res
         DetailsResponse detailsResponse = new DetailsResponse();
         detailsResponse.setMerchant(Merchant.EVO_PAY);
         detailsResponse.setBank(response.getRequisites().getRecipientBank());
-        if (Objects.nonNull(response.getRequisites().getRecipientCardNumber())
-                && !response.getRequisites().getRecipientCardNumber().isBlank()) {
+        if (StringUtils.hasText(response.getRequisites().getRecipientCardNumber())) {
             detailsResponse.setDetails(response.getRequisites().getRecipientCardNumber());
         } else {
             detailsResponse.setDetails(response.getRequisites().getRecipientPhoneNumber());

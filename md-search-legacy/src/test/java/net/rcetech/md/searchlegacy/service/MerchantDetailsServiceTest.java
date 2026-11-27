@@ -103,6 +103,21 @@ class MerchantDetailsServiceTest {
     }
 
     @Test
+    void getDetailsShouldReturnEmptyForUnknownCurrencyWithoutException() {
+        BotDetailsRequest detailsRequest = new BotDetailsRequest();
+        List<BotDetailsRequest.MerchantMethod> merchantMethods = new ArrayList<>();
+        merchantMethods.add(BotDetailsRequest.MerchantMethod.builder().merchant(Merchant.ALFA_TEAM).methods(Collections.singletonList(Method.TO_CARD.name())).build());
+        detailsRequest.setMethods(merchantMethods);
+        detailsRequest.setAmount(1000);
+        detailsRequest.setInitiatorApp("bot");
+        detailsRequest.setFiatCurrency("BYN"); // валюты нет в справочнике md
+        when(variableService.findByTypeAndConfigType(VariableType.ATTEMPTS_COUNT, ConfigType.BOT))
+                .thenReturn(Variable.builder().type(VariableType.ATTEMPTS_COUNT).value("3").build());
+
+        assertTrue(merchantDetailsService.getDetails(detailsRequest).isEmpty());
+    }
+
+    @Test
     void getDetailsShouldReturnEmptyOptionalIfNoMerchantConfigs() {
         when(merchantConfigService.findAllByMerchantsAndAmount(any(), anyInt())).thenReturn(new ArrayList<>());
         when(variableService.findByTypeAndConfigType(VariableType.ATTEMPTS_COUNT, ConfigType.BOT))
