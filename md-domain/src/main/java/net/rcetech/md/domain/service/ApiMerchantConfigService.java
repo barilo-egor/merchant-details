@@ -4,12 +4,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import tgb.cryptoexchange.commons.enums.Merchant;
 import net.rcetech.md.meta.dto.ApiMerchantConfigDTO;
 import net.rcetech.md.meta.dto.UpdateApiMerchantConfigDTO;
 import net.rcetech.md.domain.entity.ApiMerchantConfig;
+import net.rcetech.md.meta.enums.FiatCurrency;
 import net.rcetech.md.meta.exception.MerchantConfigNotFoundException;
+import net.rcetech.md.meta.exception.MerchantCurrencyMismatchException;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
+import net.rcetech.md.meta.merchant.MerchantCatalog;
 import net.rcetech.md.domain.repository.ApiMerchantConfigRepository;
 
 import java.util.*;
@@ -17,9 +21,6 @@ import java.util.*;
 @Service
 @Slf4j
 public class ApiMerchantConfigService {
-
-    private static final int DEFAULT_MIN_AMOUNT = 1;
-    private static final int DEFAULT_MAX_AMOUNT = 5000;
 
     private final ApiMerchantConfigRepository repository;
 
@@ -65,11 +66,12 @@ public class ApiMerchantConfigService {
         int nextOrder = maxOrder + 1;
         List<ApiMerchantConfig> toCreate = new ArrayList<>(missingMerchants.size());
         for (Merchant merchant : missingMerchants) {
+            FiatCurrency currency = MerchantCatalog.of(merchant).getCurrency();
             toCreate.add(ApiMerchantConfig.builder()
                     .isOn(false)
                     .merchant(merchant)
-                    .maxAmount(DEFAULT_MAX_AMOUNT)
-                    .minAmount(DEFAULT_MIN_AMOUNT)
+                    .maxAmount(currency.getDefaultMaxAmount())
+                    .minAmount(currency.getDefaultMinAmount())
                     .merchantOrder(nextOrder++)
                     .ownerId(ownerId)
                     .build());
@@ -86,6 +88,10 @@ public class ApiMerchantConfigService {
         ApiMerchantConfig merchantConfig = repository.findById(dto.getId())
                 .orElseThrow(() -> new MerchantConfigNotFoundException(
                         "Configuration for merchant with id %d not found".formatted(dto.getId())));
+        requireOwnerMatchesConfig(merchantConfig, dto.getOwnerId());
+        if (Boolean.TRUE.equals(dto.getIsOn())) {
+            requireCurrencyMatchesOwner(merchantConfig, dto.getOwnerFiatCurrency());
+        }
         if (Objects.nonNull(dto.getIsOn())) {
             merchantConfig.setIsOn(dto.getIsOn());
         }
@@ -104,6 +110,44 @@ public class ApiMerchantConfigService {
         }
         repository.save(merchantConfig);
         return repository.findDtoById(dto.getId()).orElseThrow();
+    }
+
+    /**
+     * Конфиг должен принадлежать переданному владельцу: иначе передав чужой ownerId
+     * с его валютой, можно обойти проверку валюты и менять настройки чужого клиента.
+     * ownerId не передан (старый processing) — проверка не выполняется.
+     */
+    private void requireOwnerMatchesConfig(ApiMerchantConfig config, String ownerId) {
+        if (!StringUtils.hasText(ownerId)) {
+            return;
+        }
+        if (!config.getOwnerId().toString().equals(ownerId.trim())) {
+            throw new IllegalArgumentException(
+                    "Конфигурация %d принадлежит владельцу %s, а не %s".formatted(
+                            config.getId(), config.getOwnerId(), ownerId));
+        }
+    }
+
+    /**
+     * Включение мерчанта владельцу с другой валютой отклоняется: владелец получал бы
+     * суммы в чужой валюте. Валюта владельца не передана (старый processing) — проверка не выполняется.
+     */
+    private void requireCurrencyMatchesOwner(ApiMerchantConfig config, String ownerFiatCurrency) {
+        if (!StringUtils.hasText(ownerFiatCurrency)) {
+            return;
+        }
+        FiatCurrency ownerCurrency;
+        try {
+            ownerCurrency = FiatCurrency.valueOf(ownerFiatCurrency.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Неизвестная валюта владельца: " + ownerFiatCurrency);
+        }
+        FiatCurrency merchantCurrency = MerchantCatalog.of(config.getMerchant()).getCurrency();
+        if (ownerCurrency != merchantCurrency) {
+            throw new MerchantCurrencyMismatchException(
+                    "Мерчант %s работает в %s, а валюта API-клиента — %s. Включение отклонено."
+                            .formatted(config.getMerchant(), merchantCurrency, ownerCurrency));
+        }
     }
 
     private void changeOrder(ApiMerchantConfig config, Integer newOrder) {
