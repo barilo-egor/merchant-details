@@ -2,7 +2,7 @@ package net.rcetech.md.integrations.platform.manypay;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.JsonParser;
@@ -15,7 +15,7 @@ import java.util.Optional;
 
 @Getter
 @AllArgsConstructor
-public enum Method implements MerchantMethod {
+public enum Method implements ProviderMethod {
     SBP("sbp", "СБП", RequestMethod.SBP),
     CARD("card", "Перевод на карту", RequestMethod.CARD);
 

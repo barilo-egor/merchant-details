@@ -7,7 +7,7 @@ import org.springframework.http.MediaType;
 import net.rcetech.md.integrations.util.MultipartFormBuilder;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.properties.PayBoxProperties;
 
 import java.net.URI;
@@ -16,7 +16,7 @@ import java.util.function.Function;
 @Slf4j
 public abstract class ReceiptOrderCreationService extends PayBoxOrderCreationService {
 
-    protected ReceiptOrderCreationService(Merchant merchant, RestClient restClient,
+    protected ReceiptOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                           PayBoxProperties receiptProperties) {
         super(merchant, restClient, receiptProperties);
     }

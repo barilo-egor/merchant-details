@@ -3,7 +3,7 @@ package net.rcetech.md.integrations.platform.paylee;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
@@ -16,7 +16,7 @@ import java.util.Optional;
 
 @AllArgsConstructor
 @Getter
-public enum Method implements MerchantMethod {
+public enum Method implements ProviderMethod {
     CARD("card", "Карта", RequestMethod.CARD),
     SBP("sbp", "СБП", RequestMethod.SBP),
     ANY_QR("any-qr", "QR", null),

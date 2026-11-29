@@ -9,12 +9,12 @@ import org.springframework.web.client.HttpClientErrorException;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.LevelPayProperties;
-import net.rcetech.md.meta.merchant.MerchantCatalog;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import net.rcetech.md.meta.provider.ProviderAccountCatalog;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
@@ -27,15 +27,15 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 @Slf4j
-public class LevelPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class LevelPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     private final CallbackConfig callbackConfig;
 
     private final LevelPayProperties levelPayProperties;
 
-    public LevelPayOrderCreationService(Merchant merchant, RestClient restClient, CallbackConfig callbackConfig,
+    public LevelPayOrderCreationService(ProviderAccount merchant, RestClient restClient, CallbackConfig callbackConfig,
                                         LevelPayProperties levelPayProperties) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -44,7 +44,7 @@ public class LevelPayOrderCreationService extends MerchantOrderCreationService<R
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 
@@ -104,7 +104,7 @@ public class LevelPayOrderCreationService extends MerchantOrderCreationService<R
     protected Integer getAmount(String amount) {
         int value = Integer.parseInt(amount);
         // Мерчанты с флагом amountMinorUnits в справочнике получают сумму в копейках.
-        return MerchantCatalog.of(merchant).amountMinorUnits() ? value / 100 : value;
+        return ProviderAccountCatalog.of(merchant).amountMinorUnits() ? value / 100 : value;
     }
 
     @Override

@@ -2,14 +2,14 @@ package net.rcetech.md.integrations.platform.crocopay;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import net.rcetech.md.integrations.platform.MerchantDetailsResponse;
+import net.rcetech.md.integrations.platform.ProviderDetailsResponse;
 import net.rcetech.md.integrations.platform.ValidationResult;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.util.Objects;
 
 @Data
-public class Response implements MerchantDetailsResponse {
+public class Response implements ProviderDetailsResponse {
 
     @JsonProperty("response")
     private ResponseData responseData;

@@ -16,7 +16,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -39,8 +39,8 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Общий тест аккаунтов noros без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт noros попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт noros попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class NorosAccountServiceTest {
@@ -64,13 +64,13 @@ class NorosAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"NOROS", "NOROS_HIGH_CHECK"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"NOROS", "NOROS_HIGH_CHECK"})
-    void uriBuilderShouldAddPath(Merchant merchant) {
+    void uriBuilderShouldAddPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals(
                 "/transaction",
@@ -80,7 +80,7 @@ class NorosAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"NOROS", "NOROS_HIGH_CHECK"})
-    void shouldAddCorrectHeaders(Merchant merchant) {
+    void shouldAddCorrectHeaders(ProviderAccount merchant) {
         HttpHeaders headers = new HttpHeaders();
         service(merchant).headers(new OrderCreationRequest(), "").accept(headers);
 
@@ -90,7 +90,7 @@ class NorosAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"NOROS", "NOROS_HIGH_CHECK"})
-    void shouldCorrectBuildBody(Merchant merchant) {
+    void shouldCorrectBuildBody(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(1000);
         detailsRequest.setMethod(Method.CARD.name());
@@ -103,7 +103,7 @@ class NorosAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"NOROS", "NOROS_HIGH_CHECK"})
-    void shouldBuildResponseFromMerchantResponse(Merchant merchant) {
+    void shouldBuildResponseFromMerchantResponse(ProviderAccount merchant) {
         Response merchantResponse = new Response();
         merchantResponse.setId("merchant-123");
         merchantResponse.setStatus(Status.CREATED);
@@ -125,7 +125,7 @@ class NorosAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithCancelArgs")
-    void makeCancelRequestShouldMakeRequest(Merchant merchant, String orderId, Method method) {
+    void makeCancelRequestShouldMakeRequest(ProviderAccount merchant, String orderId, Method method) {
         NorosOrderCreationService service = service(merchant);
         service.setRequestService(requestService);
         CancelOrderRequest cancelOrderRequest = new CancelOrderRequest();
@@ -138,8 +138,8 @@ class NorosAccountServiceTest {
         assertEquals("/transaction/" + orderId, uriBuilderCaptor.getValue().apply(uriBuilder).getPath());
     }
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(new String[]{"NOROS", "NOROS_HIGH_CHECK"}).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(new String[]{"NOROS", "NOROS_HIGH_CHECK"}).map(ProviderAccount::valueOf);
     }
 
     static Stream<Arguments> merchantWithCancelArgs() {
@@ -149,7 +149,7 @@ class NorosAccountServiceTest {
         ));
     }
 
-    private NorosOrderCreationService service(Merchant merchant) {
+    private NorosOrderCreationService service(ProviderAccount merchant) {
         return new NorosOrderCreationService(merchant, restClient, norosProperties);
     }
 }

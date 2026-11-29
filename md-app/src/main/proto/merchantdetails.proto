@@ -73,7 +73,7 @@ message MerchantConfigDTOGrpc {
   string required_receipt = 14;
   // Валюта мерчанта из справочника (FiatCurrency)
   optional string currency = 15;
-  // Семейство мерчанта (MerchantFamily из commons)
+  // Семейство мерчанта (Provider из commons)
   optional string family = 16;
 }
 

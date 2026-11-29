@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 
 import java.util.Arrays;
@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @AllArgsConstructor
 @Getter
-public enum Method implements MerchantMethod {
+public enum Method implements ProviderMethod {
     VTB_QR("VTB_QR", "ВТБ QR", 5),
     SBER_QR("SBER_QR", "Сбер QR", 3),
     ALFA_QR("ALFA_QR", "Альфа QR", 6),

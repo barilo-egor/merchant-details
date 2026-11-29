@@ -14,7 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Optional;
@@ -92,7 +92,7 @@ class SmackPayOrderCreationTest {
 
         assertThat(result).isPresent();
         DetailsResponse detailsResponse = result.get();
-        assertThat(detailsResponse.getMerchant()).isEqualTo(Merchant.SMACK_PAY);
+        assertThat(detailsResponse.getMerchant()).isEqualTo(ProviderAccount.SMACK_PAY);
         assertThat(detailsResponse.getMerchantOrderId()).isEqualTo("smack-order-777");
         assertThat(detailsResponse.getMerchantOrderStatus()).isEqualTo("PENDING");
         assertThat(detailsResponse.getDetails()).isEqualTo("https://pay.smackpay.com/checkout/smack-order-777");
@@ -176,7 +176,7 @@ class SmackPayOrderCreationTest {
 
     @Test
     void getMerchantShouldReturnSmackPay() {
-        assertEquals(Merchant.SMACK_PAY, smackPayService.getMerchant());
+        assertEquals(ProviderAccount.SMACK_PAY, smackPayService.getMerchant());
     }
 
     private static class TestSmackPayOrderCreationService extends SmackPayOrderCreationService {

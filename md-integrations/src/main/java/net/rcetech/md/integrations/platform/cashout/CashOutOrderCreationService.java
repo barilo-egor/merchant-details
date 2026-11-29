@@ -7,10 +7,10 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.CashOutProperties;
@@ -24,7 +24,7 @@ import java.util.function.Function;
 
 @Service
 @Slf4j
-public class CashOutOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class CashOutOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private static final String CREATE_ORDER_URI = "/merchants/transactions/create-manual";
 
@@ -38,8 +38,8 @@ public class CashOutOrderCreationService extends MerchantOrderCreationService<Re
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.CASH_OUT;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.CASH_OUT;
     }
 
     @Override

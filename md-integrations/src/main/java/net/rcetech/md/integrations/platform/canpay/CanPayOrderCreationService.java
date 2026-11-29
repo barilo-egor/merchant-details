@@ -2,7 +2,7 @@ package net.rcetech.md.integrations.platform.canpay;
 
 import lombok.extern.slf4j.Slf4j;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.CanPayProperties;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -10,7 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.net.URI;
 import java.util.Optional;
@@ -20,7 +20,7 @@ import java.util.function.Function;
 
 @Slf4j
 @Service
-public class CanPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class CanPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private final CanPayProperties canPayProperties;
     private final CanPayClientIds clientIds;
@@ -79,8 +79,8 @@ public class CanPayOrderCreationService extends MerchantOrderCreationService<Res
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.CANPAY;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.CANPAY;
     }
 
 }

@@ -2,7 +2,7 @@ package net.rcetech.md.integrations.platform.lotrien;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;
@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @AllArgsConstructor
 @Getter
-public enum Method implements MerchantMethod {
+public enum Method implements ProviderMethod {
     BANK_CARD("Карта", RequestMethod.CARD),
     SBP("СБП", RequestMethod.SBP),
     PDF_BANK_CARD("Карта PDF", null),

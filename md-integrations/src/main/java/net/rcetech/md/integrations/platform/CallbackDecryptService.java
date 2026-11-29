@@ -1,10 +1,10 @@
 package net.rcetech.md.integrations.platform;
 
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 public interface CallbackDecryptService {
 
-    Merchant getMerchant();
+    ProviderAccount getMerchant();
 
     String decrypt(String callbackBody);
 

@@ -14,7 +14,7 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -34,8 +34,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов crocopay без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт crocopay попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт crocopay попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class CrocoPayAccountServiceTest {
@@ -51,20 +51,20 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"})
-    void uriBuilderShouldAddUriPath(Merchant merchant) {
+    void uriBuilderShouldAddUriPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/api/v2/h2h/invoices", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @ParameterizedTest
     @MethodSource("merchantWithHeaderArgs")
-    void headersShouldAddRequiredHeaders(Merchant merchant, String id, String secret) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String id, String secret) {
         when(crocoPayProperties.clientId()).thenReturn(id);
         when(crocoPayProperties.clientSecret()).thenReturn(secret);
         HttpHeaders headers = new HttpHeaders();
@@ -77,7 +77,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithBodyArgs")
-    void bodyShouldReturnMappedBody(Merchant merchant, Integer amount, String method, String gatewayUrl,
+    void bodyShouldReturnMappedBody(ProviderAccount merchant, Integer amount, String method, String gatewayUrl,
                                     String secret, Long dealId) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setId(String.valueOf(dealId));
@@ -96,7 +96,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithResponseArgs")
-    void buildResponseShouldBuildRequisiteResponseWithAnyRubBank(Merchant merchant, String id, Status status,
+    void buildResponseShouldBuildRequisiteResponseWithAnyRubBank(ProviderAccount merchant, String id, Status status,
                                                                  String requisiteString) {
         Response response = new Response();
         Response.ResponseData responseData = new Response.ResponseData();
@@ -123,7 +123,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithBankResponseArgs")
-    void buildResponseShouldBuildRequisiteResponseWithNotAnyRubBank(Merchant merchant, String requisiteString,
+    void buildResponseShouldBuildRequisiteResponseWithNotAnyRubBank(ProviderAccount merchant, String requisiteString,
                                                                     String bank) {
         Response response = new Response();
         Response.ResponseData responseData = new Response.ResponseData();
@@ -148,7 +148,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfRequisiteNotFoundCode(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfRequisiteNotFoundCode(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         CrocoPayOrderCreationService service = service(merchant);
@@ -166,7 +166,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfCodeNotRequisiteNotFound(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfCodeNotRequisiteNotFound(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         CrocoPayOrderCreationService service = service(merchant);
@@ -184,7 +184,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoCode(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoCode(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         CrocoPayOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -198,7 +198,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         CrocoPayOrderCreationService service = service(merchant);
@@ -211,7 +211,7 @@ class CrocoPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotInternalServerError(Merchant merchant) {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotInternalServerError(ProviderAccount merchant) {
         CrocoPayOrderCreationService service = service(merchant);
         assertFalse(service.isNoDetailsExceptionPredicate()
                 .test(Mockito.mock(HttpClientErrorException.BadRequest.class)));
@@ -223,8 +223,8 @@ class CrocoPayAccountServiceTest {
 
     static final String[] ACCOUNTS = {"BASE_51", "BASE_51_HIGH_CHECK", "BASE_51_LOW_CHECK", "BASE_51_SIM", "CROCO_PAY"};
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
     static Stream<Arguments> merchantWithHeaderArgs() {
@@ -252,7 +252,7 @@ class CrocoPayAccountServiceTest {
                 Arguments.of(m, "9876987654325432", "SBER")));
     }
 
-    private CrocoPayOrderCreationService service(Merchant merchant) {
+    private CrocoPayOrderCreationService service(ProviderAccount merchant) {
         return new CrocoPayOrderCreationService(merchant, restClient, crocoPayProperties, callbackConfig);
     }
 }

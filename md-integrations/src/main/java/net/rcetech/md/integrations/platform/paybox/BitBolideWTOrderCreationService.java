@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.properties.BitBolideWTProperties;
 
 @Service
@@ -14,7 +14,7 @@ public class BitBolideWTOrderCreationService extends PayBoxOrderCreationService 
 
     protected BitBolideWTOrderCreationService(@Qualifier("bitBolideRestClient") RestClient restClient,
                                               BitBolideWTProperties bitBolideProperties) {
-        super(Merchant.BIT_BOLIDE_WT, restClient, bitBolideProperties);
+        super(ProviderAccount.BIT_BOLIDE_WT, restClient, bitBolideProperties);
         this.bitBolideProperties = bitBolideProperties;
     }
 
@@ -25,8 +25,8 @@ public class BitBolideWTOrderCreationService extends PayBoxOrderCreationService 
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.BIT_BOLIDE_WT;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.BIT_BOLIDE_WT;
     }
 
 }

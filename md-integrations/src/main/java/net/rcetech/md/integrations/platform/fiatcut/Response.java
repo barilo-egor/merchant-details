@@ -3,13 +3,13 @@ package net.rcetech.md.integrations.platform.fiatcut;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
-import net.rcetech.md.integrations.platform.MerchantDetailsResponse;
+import net.rcetech.md.integrations.platform.ProviderDetailsResponse;
 import net.rcetech.md.integrations.platform.ValidationResult;
 
 import java.util.Objects;
 
 @Data
-public class Response implements MerchantDetailsResponse {
+public class Response implements ProviderDetailsResponse {
 
     private Boolean success;
 

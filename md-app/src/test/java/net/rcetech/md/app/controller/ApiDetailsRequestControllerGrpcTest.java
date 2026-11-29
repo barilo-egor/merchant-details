@@ -17,7 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.app.grpc.generated.ApiCancelOrderRequestGrpc;
 import net.rcetech.md.app.grpc.generated.DetailsRequestGrpc;
 import net.rcetech.md.app.grpc.generated.DetailsResponseGrpc;
@@ -27,8 +27,8 @@ import net.rcetech.md.search.dto.ApiDetailsRequest;
 import net.rcetech.md.meta.detailsapi.dto.ApiDetailsResponse;
 import net.rcetech.md.meta.detailsapi.dto.Details;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
-import net.rcetech.md.search.service.ApiMerchantDetailsService;
-import net.rcetech.md.meta.exception.MerchantMethodNotFoundException;
+import net.rcetech.md.search.service.ApiProviderDetailsService;
+import net.rcetech.md.meta.exception.ProviderMethodNotFoundException;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
 import net.rcetech.md.app.mapper.ApiDetailsRequestMapper;
 import net.rcetech.md.integrations.platform.PlatformService;
@@ -48,7 +48,7 @@ import static org.mockito.Mockito.*;
 class ApiDetailsRequestControllerGrpcTest {
 
     @Mock
-    private ApiMerchantDetailsService merchantDetailsService;
+    private ApiProviderDetailsService merchantDetailsService;
 
     @Mock
     private ThreadPoolTaskExecutor detailsRequestSearchExecutorApi;
@@ -84,17 +84,17 @@ class ApiDetailsRequestControllerGrpcTest {
     @Test
     void cancelOrderRequest_Success() {
         ApiCancelOrderRequestGrpc request = ApiCancelOrderRequestGrpc.newBuilder()
-                .setMerchant(Merchant.ALFA_TEAM.name())
+                .setMerchant(ProviderAccount.ALFA_TEAM.name())
                 .setOrderId("order-123")
                 .setMethod("SBP")
                 .build();
-        when(requestMethodService.getMerchantMethod(Merchant.ALFA_TEAM, RequestMethod.SBP))
+        when(requestMethodService.getMerchantMethod(ProviderAccount.ALFA_TEAM, RequestMethod.SBP))
                 .thenReturn("SBP_MERCHANT");
 
         controller.cancelOrderRequest(request, responseObserver);
 
         ArgumentCaptor<CancelOrderRequest> requestCaptor = ArgumentCaptor.forClass(CancelOrderRequest.class);
-        verify(platformService).cancelOrder(eq(Merchant.ALFA_TEAM), requestCaptor.capture());
+        verify(platformService).cancelOrder(eq(ProviderAccount.ALFA_TEAM), requestCaptor.capture());
         assertEquals("order-123", requestCaptor.getValue().getOrderId());
         assertEquals("SBP_MERCHANT", requestCaptor.getValue().getMethod());
         verify(responseObserver).onNext(Empty.getDefaultInstance());
@@ -123,7 +123,7 @@ class ApiDetailsRequestControllerGrpcTest {
     @Test
     void cancelOrderRequest_BlankOrderId() {
         ApiCancelOrderRequestGrpc request = ApiCancelOrderRequestGrpc.newBuilder()
-                .setMerchant(Merchant.ALFA_TEAM.name())
+                .setMerchant(ProviderAccount.ALFA_TEAM.name())
                 .setOrderId("")
                 .setMethod("SBP")
                 .build();
@@ -140,7 +140,7 @@ class ApiDetailsRequestControllerGrpcTest {
     @Test
     void cancelOrderRequest_BlankMethod() {
         ApiCancelOrderRequestGrpc request = ApiCancelOrderRequestGrpc.newBuilder()
-                .setMerchant(Merchant.ALFA_TEAM.name())
+                .setMerchant(ProviderAccount.ALFA_TEAM.name())
                 .setOrderId("order-123")
                 .setMethod("")
                 .build();
@@ -157,14 +157,14 @@ class ApiDetailsRequestControllerGrpcTest {
     @Test
     void cancelOrderRequest_ServiceThrowsServiceUnavailableException() {
         ApiCancelOrderRequestGrpc request = ApiCancelOrderRequestGrpc.newBuilder()
-                .setMerchant(Merchant.ALFA_TEAM.name())
+                .setMerchant(ProviderAccount.ALFA_TEAM.name())
                 .setOrderId("order-123")
                 .setMethod("SBP")
                 .build();
-        when(requestMethodService.getMerchantMethod(Merchant.ALFA_TEAM, RequestMethod.SBP))
+        when(requestMethodService.getMerchantMethod(ProviderAccount.ALFA_TEAM, RequestMethod.SBP))
                 .thenReturn("SBP");
         doThrow(new ServiceUnavailableException("Service down")).when(platformService)
-                .cancelOrder(eq(Merchant.ALFA_TEAM), any(CancelOrderRequest.class));
+                .cancelOrder(eq(ProviderAccount.ALFA_TEAM), any(CancelOrderRequest.class));
 
         controller.cancelOrderRequest(request, responseObserver);
 
@@ -177,7 +177,7 @@ class ApiDetailsRequestControllerGrpcTest {
     @Test
     void cancelOrderRequest_InvalidRequestMethod() {
         ApiCancelOrderRequestGrpc request = ApiCancelOrderRequestGrpc.newBuilder()
-                .setMerchant(Merchant.ALFA_TEAM.name())
+                .setMerchant(ProviderAccount.ALFA_TEAM.name())
                 .setOrderId("order-123")
                 .setMethod("UNKNOWN_PAYMENT_METHOD")
                 .build();
@@ -194,12 +194,12 @@ class ApiDetailsRequestControllerGrpcTest {
     @Test
     void cancelOrderRequest_MethodNotFound() {
         ApiCancelOrderRequestGrpc request = ApiCancelOrderRequestGrpc.newBuilder()
-                .setMerchant(Merchant.ALFA_TEAM.name())
+                .setMerchant(ProviderAccount.ALFA_TEAM.name())
                 .setOrderId("order-123")
                 .setMethod("CARD")
                 .build();
-        when(requestMethodService.getMerchantMethod(Merchant.ALFA_TEAM, RequestMethod.CARD))
-                .thenThrow(new MerchantMethodNotFoundException("Method not found for merchant ALFA_TEAM and category CARD"));
+        when(requestMethodService.getMerchantMethod(ProviderAccount.ALFA_TEAM, RequestMethod.CARD))
+                .thenThrow(new ProviderMethodNotFoundException("Method not found for merchant ALFA_TEAM and category CARD"));
 
         controller.cancelOrderRequest(request, responseObserver);
 
@@ -221,7 +221,7 @@ class ApiDetailsRequestControllerGrpcTest {
 
     private ApiDetailsResponse detailsResponse(String bank) {
         ApiDetailsResponse response = new ApiDetailsResponse();
-        response.setMerchant(Merchant.ONLY_PAYS.name());
+        response.setMerchant(ProviderAccount.ONLY_PAYS.name());
         response.setOrderId("m-order-1");
         response.setOrderStatus("PENDING");
         response.setDetails(Details.builder()

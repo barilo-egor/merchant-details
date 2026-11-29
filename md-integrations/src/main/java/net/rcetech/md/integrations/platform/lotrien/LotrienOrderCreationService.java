@@ -5,11 +5,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.LotrienProperties;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -20,20 +20,20 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class LotrienOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class LotrienOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     private final LotrienProperties lotrienProperties;
 
-    public LotrienOrderCreationService(Merchant merchant, RestClient restClient, LotrienProperties lotrienProperties) {
+    public LotrienOrderCreationService(ProviderAccount merchant, RestClient restClient, LotrienProperties lotrienProperties) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
         this.lotrienProperties = lotrienProperties;
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

@@ -18,7 +18,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.PayLeeProperties;
@@ -40,8 +40,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * Общий тест аккаунтов paylee без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт paylee попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт paylee попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class PayLeeAccountServiceTest {
@@ -54,30 +54,30 @@ class PayLeeAccountServiceTest {
 
     static final String[] ACCOUNTS = {"PAY_LEE", "PAY_LEE_QR"};
 
-    static Stream<Merchant> accounts() {
-        return Stream.of(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Stream.of(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
-    private PayLeeMerchantService service(Merchant merchant) {
-        return new PayLeeMerchantService(merchant, restClient, payLeeProperties);
+    private PayLeeProviderService service(ProviderAccount merchant) {
+        return new PayLeeProviderService(merchant, restClient, payLeeProperties);
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void uriBuilderShouldAddPath(Merchant merchant) {
+    void uriBuilderShouldAddPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/partners/purchases/", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @MethodSource("merchantWithTokenArgs")
     @ParameterizedTest
-    void headersShouldAddRequiredHeaders(Merchant merchant, String token) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String token) {
         HttpHeaders headers = new HttpHeaders();
         when(payLeeProperties.token()).thenReturn(token);
         service(merchant).headers(null, null).accept(headers);
@@ -89,7 +89,7 @@ class PayLeeAccountServiceTest {
 
     @MethodSource("merchantWithBodyArgs")
     @ParameterizedTest
-    void bodyShouldBuildRequestObject(Merchant merchant, Integer amount, Method method) {
+    void bodyShouldBuildRequestObject(ProviderAccount merchant, Integer amount, Method method) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
         detailsRequest.setMethod(method.name());
@@ -106,7 +106,7 @@ class PayLeeAccountServiceTest {
 
     @MethodSource("merchantWithResponseArgs")
     @ParameterizedTest
-    void buildResponseShouldBuildResponseObject(Merchant merchant, String bankName, String requisites, Integer id,
+    void buildResponseShouldBuildResponseObject(ProviderAccount merchant, String bankName, String requisites, Integer id,
                                                 Status status, Double price) {
         Response response = new Response();
         response.setBankName(bankName);
@@ -130,7 +130,7 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void buildResponseShouldSetRequisitesIfHasNotQRMethod(Merchant merchant) {
+    void buildResponseShouldSetRequisitesIfHasNotQRMethod(ProviderAccount merchant) {
         Response response = new Response();
         response.setBankName("bankName");
         response.setRequisites("requisites");
@@ -148,7 +148,7 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void buildResponseShouldSetQRIfHasQRMethod(Merchant merchant) {
+    void buildResponseShouldSetQRIfHasQRMethod(ProviderAccount merchant) {
         Response response = new Response();
         response.setBankName("bankName");
         response.setRequisites("requisites");
@@ -166,15 +166,15 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfNoTraderError(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfNoTraderError(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode responseNode = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(Mockito.anyString())).thenReturn(responseNode);
-        when(responseNode.has(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(true);
+        when(responseNode.has(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(true);
         JsonNode arrayNode = Mockito.mock(JsonNode.class);
-        when(responseNode.get(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
+        when(responseNode.get(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
         when(arrayNode.isArray()).thenReturn(true);
         when(arrayNode.size()).thenReturn(1);
         JsonNode errorNode = Mockito.mock(JsonNode.class);
@@ -187,15 +187,15 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotNoTraderError(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotNoTraderError(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode responseNode = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(Mockito.anyString())).thenReturn(responseNode);
-        when(responseNode.has(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(true);
+        when(responseNode.has(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(true);
         JsonNode arrayNode = Mockito.mock(JsonNode.class);
-        when(responseNode.get(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
+        when(responseNode.get(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
         when(arrayNode.isArray()).thenReturn(true);
         when(arrayNode.size()).thenReturn(1);
         JsonNode errorNode = Mockito.mock(JsonNode.class);
@@ -208,15 +208,15 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfArrayIsEmpty(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfArrayIsEmpty(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode responseNode = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(Mockito.anyString())).thenReturn(responseNode);
-        when(responseNode.has(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(true);
+        when(responseNode.has(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(true);
         JsonNode arrayNode = Mockito.mock(JsonNode.class);
-        when(responseNode.get(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
+        when(responseNode.get(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
         when(arrayNode.isArray()).thenReturn(true);
         when(arrayNode.size()).thenReturn(0);
         HttpClientErrorException.BadRequest badRequest = Mockito.mock(HttpClientErrorException.BadRequest.class);
@@ -226,16 +226,16 @@ class PayLeeAccountServiceTest {
 
     @MethodSource("merchantWithSizeArgs")
     @ParameterizedTest
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfArraySizeMoreThan1(Merchant merchant, int size)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfArraySizeMoreThan1(ProviderAccount merchant, int size)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode responseNode = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(Mockito.anyString())).thenReturn(responseNode);
-        when(responseNode.has(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(true);
+        when(responseNode.has(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(true);
         JsonNode arrayNode = Mockito.mock(JsonNode.class);
-        when(responseNode.get(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
+        when(responseNode.get(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
         when(arrayNode.isArray()).thenReturn(true);
         when(arrayNode.size()).thenReturn(size);
         HttpClientErrorException.BadRequest badRequest = Mockito.mock(HttpClientErrorException.BadRequest.class);
@@ -245,16 +245,16 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNonFieldErrorsIsNotArray(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNonFieldErrorsIsNotArray(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode responseNode = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(Mockito.anyString())).thenReturn(responseNode);
-        when(responseNode.has(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(true);
+        when(responseNode.has(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(true);
         JsonNode arrayNode = Mockito.mock(JsonNode.class);
-        when(responseNode.get(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
+        when(responseNode.get(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(arrayNode);
         when(arrayNode.isArray()).thenReturn(false);
         HttpClientErrorException.BadRequest badRequest = Mockito.mock(HttpClientErrorException.BadRequest.class);
         when(badRequest.getResponseBodyAsString()).thenReturn("");
@@ -263,14 +263,14 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoNonFieldErrors(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoNonFieldErrors(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode responseNode = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(Mockito.anyString())).thenReturn(responseNode);
-        when(responseNode.has(PayLeeMerchantService.NON_FIELD_ERRORS)).thenReturn(false);
+        when(responseNode.has(PayLeeProviderService.NON_FIELD_ERRORS)).thenReturn(false);
         HttpClientErrorException.BadRequest badRequest = Mockito.mock(HttpClientErrorException.BadRequest.class);
         when(badRequest.getResponseBodyAsString()).thenReturn("");
         assertFalse(payLeeService.isNoDetailsExceptionPredicate().test(badRequest));
@@ -278,10 +278,10 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         when(objectMapper.readTree(Mockito.anyString())).thenThrow(JacksonException.class);
         HttpClientErrorException.BadRequest badRequest = Mockito.mock(HttpClientErrorException.BadRequest.class);
@@ -291,7 +291,7 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfExceptionIsNotBadRequest(Merchant merchant) {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfExceptionIsNotBadRequest(ProviderAccount merchant) {
         assertFalse(service(merchant).isNoDetailsExceptionPredicate().test(Mockito.mock(HttpClientErrorException.Conflict.class)));
         assertFalse(service(merchant).isNoDetailsExceptionPredicate().test(Mockito.mock(HttpServerErrorException.InternalServerError.class)));
         assertFalse(service(merchant).isNoDetailsExceptionPredicate().test(Mockito.mock(RuntimeException.class)));
@@ -299,9 +299,9 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfAmountError(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfAmountError(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode response = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(anyString())).thenReturn(response);
@@ -321,10 +321,10 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfMessageNotAmountError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfMessageNotAmountError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode response = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(anyString())).thenReturn(response);
@@ -344,10 +344,10 @@ class PayLeeAccountServiceTest {
 
     @MethodSource("merchantWithSizeArgs")
     @ParameterizedTest
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfPriceSizeNot1(Merchant merchant, int size)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfPriceSizeNot1(ProviderAccount merchant, int size)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode response = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(anyString())).thenReturn(response);
@@ -364,9 +364,9 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfPriceIsNotArray(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfPriceIsNotArray(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode response = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(anyString())).thenReturn(response);
@@ -382,9 +382,9 @@ class PayLeeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAY_LEE", "PAY_LEE_QR"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoPrice(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoPrice(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setObjectMapper(objectMapper);
         JsonNode response = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(anyString())).thenReturn(response);
@@ -397,9 +397,9 @@ class PayLeeAccountServiceTest {
 
     @MethodSource("merchantWithOrderIdArgs")
     @ParameterizedTest
-    void sendReceiptShouldCallRequestServiceMethod(Merchant merchant, String orderId) {
+    void sendReceiptShouldCallRequestServiceMethod(ProviderAccount merchant, String orderId) {
         RequestService requestService = Mockito.mock(RequestService.class);
-        PayLeeMerchantService payLeeService = service(merchant);
+        PayLeeProviderService payLeeService = service(merchant);
         payLeeService.setRequestService(requestService);
         byte[] fileContent = "test content".getBytes();
         String fileName = "receipt.jpg";

@@ -16,7 +16,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -53,7 +53,7 @@ class BitBolideWTOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnBitBolideWT() {
-        assertEquals(Merchant.BIT_BOLIDE_WT, bitBolideWTOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.BIT_BOLIDE_WT, bitBolideWTOrderCreationService.getMerchant());
     }
 
     @EnumSource(Method.class)
@@ -113,7 +113,7 @@ class BitBolideWTOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse detailsResponse = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.BIT_BOLIDE_WT, detailsResponse.getMerchant()),
+                () -> assertEquals(ProviderAccount.BIT_BOLIDE_WT, detailsResponse.getMerchant()),
                 () -> assertEquals(id.toString(), detailsResponse.getMerchantOrderId()),
                 () -> assertEquals(bank + " " + requisiteString, detailsResponse.getFullDetails()),
                 () -> assertEquals(Status.PROCESS.name(), detailsResponse.getMerchantOrderStatus())

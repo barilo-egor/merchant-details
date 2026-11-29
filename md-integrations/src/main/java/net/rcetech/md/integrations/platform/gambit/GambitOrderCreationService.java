@@ -5,11 +5,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.GambitProperties;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.net.URI;
 import java.util.Objects;
@@ -19,20 +19,20 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class GambitOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class GambitOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     protected final GambitProperties gambitProperties;
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
-    public GambitOrderCreationService(Merchant merchant, RestClient restClient, GambitProperties gambitProperties) {
+    public GambitOrderCreationService(ProviderAccount merchant, RestClient restClient, GambitProperties gambitProperties) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
         this.gambitProperties = gambitProperties;
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 
@@ -67,7 +67,7 @@ public class GambitOrderCreationService extends MerchantOrderCreationService<Res
      * (HesoyamMethod), поэтому тип метода выбирается по мерчанту сервиса.
      */
     protected Method parseDetailsMethod(String method) {
-        if (Merchant.HESOYAM == getMerchant()) {
+        if (ProviderAccount.HESOYAM == getMerchant()) {
             return parseMethod(method, HesoyamMethod.class);
         }
         return parseMethod(method, GambitMethod.class);

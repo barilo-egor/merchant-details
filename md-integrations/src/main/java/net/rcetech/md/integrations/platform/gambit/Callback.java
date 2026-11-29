@@ -3,7 +3,7 @@ package net.rcetech.md.integrations.platform.gambit;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 import net.rcetech.md.integrations.platform.UnwrappedCallback;
 
 @EqualsAndHashCode(callSuper = true)
@@ -18,7 +18,7 @@ public class Callback extends UnwrappedCallback {
     }
 
     @Override
-    public MerchantOrderStatus getStatus() {
+    public ProviderOrderStatus getStatus() {
         return data.getStatus();
     }
 

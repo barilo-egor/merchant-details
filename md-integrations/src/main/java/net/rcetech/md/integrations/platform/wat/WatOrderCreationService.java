@@ -4,18 +4,18 @@ import lombok.extern.slf4j.Slf4j;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.WatProperties;
 import net.rcetech.md.integrations.service.ReceiptService;
 import net.rcetech.md.meta.exception.BodyMappingException;
+import net.rcetech.md.meta.provider.ProviderAccountCatalog;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
-import tgb.cryptoexchange.commons.enums.MerchantFamily;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.core.JacksonException;
 
 import java.net.URI;
@@ -25,9 +25,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class WatOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class WatOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     protected final WatProperties watProperties;
 
@@ -35,7 +35,7 @@ public class WatOrderCreationService extends MerchantOrderCreationService<Respon
 
     private final ReceiptService receiptService;
 
-    public WatOrderCreationService(Merchant merchant, RestClient restClient,
+    public WatOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                    WatProperties watProperties, CallbackConfig callbackConfig,
                                    ReceiptService receiptService) {
         super(restClient, Response.class, Callback.class);
@@ -46,7 +46,7 @@ public class WatOrderCreationService extends MerchantOrderCreationService<Respon
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 
@@ -123,7 +123,7 @@ public class WatOrderCreationService extends MerchantOrderCreationService<Respon
         if (!Arrays.asList(Status.FINISHED.name(), Status.CANCELED.name()).contains(orderStatus)) {
             return;
         }
-        Set<String> folderNames = MerchantFamily.of(getMerchant()).getMerchants().stream()
+        Set<String> folderNames = ProviderAccountCatalog.of(getMerchant()).provider().getAccounts().stream()
                 .map(merchant -> StringUtils.lowerCase(merchant.name()))
                 .collect(Collectors.toSet());
         receiptService.deleteReceipt(orderId, folderNames);

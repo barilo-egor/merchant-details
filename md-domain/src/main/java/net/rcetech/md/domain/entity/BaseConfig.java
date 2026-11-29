@@ -1,12 +1,12 @@
 package net.rcetech.md.domain.entity;
 
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 public interface BaseConfig {
 
     Long getId();
 
-    Merchant getMerchant();
+    ProviderAccount getMerchant();
 
     Boolean getIsOn();
 

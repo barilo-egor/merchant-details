@@ -3,11 +3,11 @@ package net.rcetech.md.integrations.platform.asgard;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @AllArgsConstructor
 @Getter
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     CREATED("created", "Создан"),
     PENDING("pending", "Ожидает оплаты"),
     DISPUTE("dispute", "В споре"),

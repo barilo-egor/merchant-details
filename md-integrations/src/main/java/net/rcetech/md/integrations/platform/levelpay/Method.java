@@ -3,14 +3,14 @@ package net.rcetech.md.integrations.platform.levelpay;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 
 import java.util.Optional;
 
 @AllArgsConstructor
 @Getter
-public enum Method implements MerchantMethod {
+public enum Method implements ProviderMethod {
     CARD("card", "Карта", RequestMethod.CARD),
     PHONE("phone", "СБП", RequestMethod.SBP),
     ALFA_ALFA("phone", "Альфа-альфа", null),

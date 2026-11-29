@@ -4,14 +4,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 
 import java.util.Optional;
 
 @Getter
 @AllArgsConstructor
-public enum Method implements MerchantMethod {
+public enum Method implements ProviderMethod {
     SBP("sbp", "СБП", RequestMethod.SBP),
     CARD("card", "Перевод на карту", RequestMethod.CARD),
     QR("sberbank_qr_vnm", "QR", null),

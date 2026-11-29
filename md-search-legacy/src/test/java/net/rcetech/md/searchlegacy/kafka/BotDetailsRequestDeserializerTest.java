@@ -1,7 +1,7 @@
 package net.rcetech.md.searchlegacy.kafka;
 
 import org.junit.jupiter.api.Test;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.searchlegacy.details.BotDetailsRequest;
 import net.rcetech.md.meta.exception.DeserializeEventException;
 
@@ -30,7 +30,7 @@ class BotDetailsRequestDeserializerTest {
 
             assertEquals(1000, request.getAmount());
             assertEquals(1, request.getMethods().size());
-            assertEquals(Merchant.ALFA_TEAM, request.getMethods().getFirst().getMerchant());
+            assertEquals(ProviderAccount.ALFA_TEAM, request.getMethods().getFirst().getMerchant());
             assertEquals(List.of("TO_CARD"), request.getMethods().getFirst().getMethods());
         }
     }

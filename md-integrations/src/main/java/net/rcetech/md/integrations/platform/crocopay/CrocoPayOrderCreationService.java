@@ -5,10 +5,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.CrocoPayProperties;
@@ -22,15 +22,15 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 @Slf4j
-public class CrocoPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class CrocoPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     private final CrocoPayProperties crocoPayProperties;
 
     protected final CallbackConfig callbackConfig;
 
-    public CrocoPayOrderCreationService(Merchant merchant, RestClient restClient,
+    public CrocoPayOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                         CrocoPayProperties crocoPayProperties, CallbackConfig callbackConfig) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -39,7 +39,7 @@ public class CrocoPayOrderCreationService extends MerchantOrderCreationService<R
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

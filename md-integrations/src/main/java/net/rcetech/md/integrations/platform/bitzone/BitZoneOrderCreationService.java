@@ -8,10 +8,10 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
 import net.rcetech.md.integrations.properties.BitZoneProperties;
@@ -27,7 +27,7 @@ import java.util.function.Predicate;
 
 @Service
 @Slf4j
-public class BitZoneOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class BitZoneOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private static final String MESSAGE = "message";
 
@@ -43,8 +43,8 @@ public class BitZoneOrderCreationService extends MerchantOrderCreationService<Re
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.BIT_ZONE;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.BIT_ZONE;
     }
 
     @Override

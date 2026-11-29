@@ -3,14 +3,14 @@ package net.rcetech.md.integrations.platform.payscrow;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 
 import java.util.Optional;
 
 @AllArgsConstructor
 @Getter
-public enum Method implements MerchantMethod {
+public enum Method implements ProviderMethod {
     SBP("2ec6dbd6-49a5-45d0-bd6d-b0134ee4639a", "СБП", RequestMethod.SBP),
     BANK_CARD("8fe3669a-a448-4053-bc4b-43bb51cb3e9d", "Карта", RequestMethod.CARD),
     TRANS_SBP("c154be74-5e4e-4edb-85c2-d2aa175165f5", "Трансгран СБП", null),

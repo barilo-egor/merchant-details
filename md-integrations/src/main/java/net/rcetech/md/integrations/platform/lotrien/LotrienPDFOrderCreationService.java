@@ -8,7 +8,7 @@ import org.springframework.http.MediaType;
 import net.rcetech.md.integrations.util.MultipartFormBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.properties.LotrienPropertiesImpl;
 
 @Service
@@ -19,7 +19,7 @@ public class LotrienPDFOrderCreationService extends LotrienOrderCreationService 
 
     protected LotrienPDFOrderCreationService(@Qualifier("lotrienRestClient") RestClient restClient,
                                              LotrienPropertiesImpl lotrienProperties) {
-        super(Merchant.LOTRIEN_PDF, restClient, lotrienProperties);
+        super(ProviderAccount.LOTRIEN_PDF, restClient, lotrienProperties);
         this.lotrienProperties = lotrienProperties;
     }
 
@@ -43,8 +43,8 @@ public class LotrienPDFOrderCreationService extends LotrienOrderCreationService 
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.LOTRIEN_PDF;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.LOTRIEN_PDF;
     }
 
 }

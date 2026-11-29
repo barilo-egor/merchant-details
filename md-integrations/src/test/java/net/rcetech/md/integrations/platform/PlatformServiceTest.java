@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 
@@ -17,10 +17,10 @@ import static org.mockito.Mockito.when;
 class PlatformServiceTest {
 
     @Mock
-    private MerchantServiceRegistry merchantServiceRegistry;
+    private ProviderServiceRegistry merchantServiceRegistry;
 
     @Mock
-    private MerchantService merchantService;
+    private ProviderService merchantService;
 
     private PlatformService platformService;
 
@@ -33,34 +33,34 @@ class PlatformServiceTest {
     void cancelOrderShouldCancelOrderOnPlatform() {
         CancelOrderRequest request = new CancelOrderRequest();
         request.setOrderId("order-1");
-        when(merchantServiceRegistry.getService(Merchant.ALFA_TEAM)).thenReturn(Optional.of(merchantService));
+        when(merchantServiceRegistry.getService(ProviderAccount.ALFA_TEAM)).thenReturn(Optional.of(merchantService));
 
-        platformService.cancelOrder(Merchant.ALFA_TEAM, request);
+        platformService.cancelOrder(ProviderAccount.ALFA_TEAM, request);
 
         verify(merchantService).cancelOrder(request);
     }
 
     @Test
     void cancelOrderShouldDoNothingIfPlatformHasNoImplementation() {
-        when(merchantServiceRegistry.getService(Merchant.ALFA_TEAM)).thenReturn(Optional.empty());
+        when(merchantServiceRegistry.getService(ProviderAccount.ALFA_TEAM)).thenReturn(Optional.empty());
 
-        assertDoesNotThrow(() -> platformService.cancelOrder(Merchant.ALFA_TEAM, new CancelOrderRequest()));
+        assertDoesNotThrow(() -> platformService.cancelOrder(ProviderAccount.ALFA_TEAM, new CancelOrderRequest()));
     }
 
     @Test
     void sendReceiptShouldSendBytesToPlatform() {
         byte[] content = {1, 2};
-        when(merchantServiceRegistry.getService(Merchant.ALFA_TEAM)).thenReturn(Optional.of(merchantService));
+        when(merchantServiceRegistry.getService(ProviderAccount.ALFA_TEAM)).thenReturn(Optional.of(merchantService));
 
-        platformService.sendReceipt(Merchant.ALFA_TEAM, "order-1", content, "receipt.pdf");
+        platformService.sendReceipt(ProviderAccount.ALFA_TEAM, "order-1", content, "receipt.pdf");
 
         verify(merchantService).sendReceipt("order-1", content, "receipt.pdf");
     }
 
     @Test
     void sendReceiptShouldDoNothingIfPlatformHasNoImplementation() {
-        when(merchantServiceRegistry.getService(Merchant.ALFA_TEAM)).thenReturn(Optional.empty());
+        when(merchantServiceRegistry.getService(ProviderAccount.ALFA_TEAM)).thenReturn(Optional.empty());
 
-        assertDoesNotThrow(() -> platformService.sendReceipt(Merchant.ALFA_TEAM, "order-1", new byte[0], "receipt.pdf"));
+        assertDoesNotThrow(() -> platformService.sendReceipt(ProviderAccount.ALFA_TEAM, "order-1", new byte[0], "receipt.pdf"));
     }
 }

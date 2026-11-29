@@ -11,7 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.GambitSimProperties;
@@ -105,7 +105,7 @@ class GambitSimOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnGambitSim() {
-        assertEquals(Merchant.GAMBIT_SIM, service().getMerchant());
+        assertEquals(ProviderAccount.GAMBIT_SIM, service().getMerchant());
     }
 
 }

@@ -3,11 +3,11 @@ package net.rcetech.md.integrations.platform.smackpay;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @Getter
 @AllArgsConstructor
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
 
     AWAITING_KYC("awaiting_kyc", "Подтверждение личности"),
     AWAITING_EMAIL("awaiting_email", "Укажите e-mail"),

@@ -15,7 +15,7 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.PayscrowProperties;
@@ -40,8 +40,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов payscrow без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт payscrow попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт payscrow попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class PayscrowAccountServiceTest {
@@ -49,8 +49,8 @@ class PayscrowAccountServiceTest {
     static final String[] ACCOUNTS = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW", "PAYSCROW_SIM",
             "PAYSCROW_WHITE_TRIANGLE"};
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
     @Mock
@@ -59,14 +59,14 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void uriBuilderShouldAddPath(Merchant merchant) {
+    void uriBuilderShouldAddPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals(
                 "/api/v1/order/",
@@ -76,7 +76,7 @@ class PayscrowAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithKeyArgs")
-    void headersShouldAddRequiredHeaders(Merchant merchant, String key) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String key) {
         when(payscrowProperties.key()).thenReturn(key);
         HttpHeaders headers = new HttpHeaders();
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
@@ -90,7 +90,7 @@ class PayscrowAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithBodyArgs")
-    void bodyShouldBuildRequestObject(Merchant merchant, Integer amount, Method method) {
+    void bodyShouldBuildRequestObject(ProviderAccount merchant, Integer amount, Method method) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
         detailsRequest.setMethod(method.name());
@@ -99,13 +99,13 @@ class PayscrowAccountServiceTest {
                 () -> assertEquals(amount, request.getAmount()),
                 () -> assertEquals(method, request.getPaymentMethod()),
                 () -> assertDoesNotThrow(() -> UUID.fromString(request.getClientOrderId())),
-                () -> assertEquals(Merchant.PAYSCROW.equals(merchant), Boolean.TRUE.equals(request.getUniqueAmount()))
+                () -> assertEquals(ProviderAccount.PAYSCROW.equals(merchant), Boolean.TRUE.equals(request.getUniqueAmount()))
         );
     }
 
     @ParameterizedTest
     @MethodSource("merchantWithResponseArgs")
-    void buildResponseShouldBuildResponseObject(Merchant merchant, String id, Status status, String methodName,
+    void buildResponseShouldBuildResponseObject(ProviderAccount merchant, String id, Status status, String methodName,
                                                 String holderAccount, Double amount) {
         Response response = new Response();
         response.setId(id);
@@ -130,7 +130,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void buildResponseShouldBuildResponseObjectWithoutAmountIfNoAmount(Merchant merchant) {
+    void buildResponseShouldBuildResponseObjectWithoutAmountIfNoAmount(ProviderAccount merchant) {
         Response response = new Response();
         response.setId("id");
         response.setStatus(Status.CANCELED_BY_SERVICE);
@@ -146,7 +146,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfNoTraderMessageOrAmountError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfNoTraderMessageOrAmountError(ProviderAccount merchant)
             throws JacksonException {
         List<String> messages = List.of(
                 "No available traders that match order requirements. Please, try again later or change order parameters.",
@@ -177,7 +177,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotTraderMessage(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotTraderMessage(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayscrowOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -200,7 +200,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoMessage(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoMessage(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayscrowOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -220,7 +220,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfSuccessTrue(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfSuccessTrue(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayscrowOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -239,7 +239,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoSuccess(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoSuccess(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayscrowOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -255,7 +255,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         when(objectMapper.readTree(anyString())).thenThrow(JacksonException.class);
@@ -270,7 +270,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfConflictAndAmountError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfConflictAndAmountError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayscrowOrderCreationService service = service(merchant);
@@ -295,7 +295,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfConflictAndNotAmountError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfConflictAndNotAmountError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayscrowOrderCreationService service = service(merchant);
@@ -319,7 +319,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfConflictAndJsonProcessingWasThrown(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfConflictAndJsonProcessingWasThrown(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         when(objectMapper.readTree(anyString())).thenThrow(JacksonException.class);
@@ -334,7 +334,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW", "PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotInternalServerError(Merchant merchant) {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotInternalServerError(ProviderAccount merchant) {
         PayscrowOrderCreationService service = service(merchant);
         assertFalse(service.isNoDetailsExceptionPredicate()
                 .test(Mockito.mock(HttpClientErrorException.UnprocessableEntity.class)));
@@ -350,7 +350,7 @@ class PayscrowAccountServiceTest {
     @ParameterizedTest
     void isValidRequestPredicateShouldReturnTrueIfMethodIsNotTriangle(Method method) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
-        assertTrue(service(Merchant.PAYSCROW).isValidRequestPredicate(method.name()).test(detailsRequest));
+        assertTrue(service(ProviderAccount.PAYSCROW).isValidRequestPredicate(method.name()).test(detailsRequest));
     }
 
     @ValueSource(ints = {
@@ -360,7 +360,7 @@ class PayscrowAccountServiceTest {
     void isValidRequestPredicateShouldReturnTrueIfMethodIsTriangleAndAmountLessThan10000(Integer amount) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
-        assertTrue(service(Merchant.PAYSCROW).isValidRequestPredicate(Method.TRIANGLE.name()).test(detailsRequest));
+        assertTrue(service(ProviderAccount.PAYSCROW).isValidRequestPredicate(Method.TRIANGLE.name()).test(detailsRequest));
     }
 
     @ValueSource(ints = {
@@ -370,13 +370,13 @@ class PayscrowAccountServiceTest {
     void isValidRequestPredicateShouldReturnFalseIfMethodIsTriangleAndAmountEqualOrMoreThan10000(Integer amount) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
-        assertFalse(service(Merchant.PAYSCROW).isValidRequestPredicate(Method.TRIANGLE.name()).test(detailsRequest));
+        assertFalse(service(ProviderAccount.PAYSCROW).isValidRequestPredicate(Method.TRIANGLE.name()).test(detailsRequest));
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"PAYSCROW_HIGH_CHECK", "PAYSCROW_LOW",
             "PAYSCROW_SIM", "PAYSCROW_WHITE_TRIANGLE"})
-    void isValidRequestPredicateShouldAllowTriangleOfAnyAmountForOtherAccounts(Merchant merchant) {
+    void isValidRequestPredicateShouldAllowTriangleOfAnyAmountForOtherAccounts(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(962636);
         assertTrue(service(merchant).isValidRequestPredicate(Method.TRIANGLE.name()).test(detailsRequest));
@@ -403,7 +403,7 @@ class PayscrowAccountServiceTest {
         ));
     }
 
-    private PayscrowOrderCreationService service(Merchant merchant) {
+    private PayscrowOrderCreationService service(ProviderAccount merchant) {
         return new PayscrowOrderCreationService(merchant, Mockito.mock(org.springframework.web.client.RestClient.class),
                 payscrowProperties);
     }

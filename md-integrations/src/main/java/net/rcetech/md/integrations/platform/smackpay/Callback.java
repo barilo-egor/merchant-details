@@ -3,7 +3,7 @@ package net.rcetech.md.integrations.platform.smackpay;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 import net.rcetech.md.integrations.platform.UnwrappedCallback;
 
 import java.util.Objects;
@@ -20,7 +20,7 @@ public class Callback extends UnwrappedCallback {
     }
 
     @Override
-    public MerchantOrderStatus getStatus() {
+    public ProviderOrderStatus getStatus() {
         return Objects.nonNull(payment) ? payment.getStatus() : null;
     }
 

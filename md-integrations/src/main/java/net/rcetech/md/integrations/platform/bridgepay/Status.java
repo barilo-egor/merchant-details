@@ -4,12 +4,12 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @AllArgsConstructor
 @Getter
 @Slf4j
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     NEW("new", "Инвойс только что создан."),
     PAID("paid", "Инвойс был оплачен."),
     CANCELED("canceled", "Инвойс был отменен."),

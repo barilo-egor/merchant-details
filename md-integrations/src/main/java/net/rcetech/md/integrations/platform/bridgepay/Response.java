@@ -1,7 +1,7 @@
 package net.rcetech.md.integrations.platform.bridgepay;
 
 import lombok.Data;
-import net.rcetech.md.integrations.platform.MerchantDetailsResponse;
+import net.rcetech.md.integrations.platform.ProviderDetailsResponse;
 import net.rcetech.md.integrations.platform.ValidationResult;
 
 import java.util.Arrays;
@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Data
-public class Response implements MerchantDetailsResponse {
+public class Response implements ProviderDetailsResponse {
 
     private String id;
 

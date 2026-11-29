@@ -2,7 +2,7 @@ package net.rcetech.md.integrations.platform;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 
@@ -13,9 +13,9 @@ import java.util.Optional;
 @Slf4j
 public class PlatformService {
 
-    private final MerchantServiceRegistry merchantServiceRegistry;
+    private final ProviderServiceRegistry merchantServiceRegistry;
 
-    public PlatformService(MerchantServiceRegistry merchantServiceRegistry) {
+    public PlatformService(ProviderServiceRegistry merchantServiceRegistry) {
         this.merchantServiceRegistry = merchantServiceRegistry;
     }
 
@@ -25,9 +25,9 @@ public class PlatformService {
      * @param merchant           площадка
      * @param cancelOrderRequest данные ордера для отмены
      */
-    public void cancelOrder(Merchant merchant, CancelOrderRequest cancelOrderRequest) {
+    public void cancelOrder(ProviderAccount merchant, CancelOrderRequest cancelOrderRequest) {
         log.debug("Запрос на отмену ордера мерчанта {}: {}", merchant.name(), cancelOrderRequest.toString());
-        Optional<MerchantService> maybeMerchantService = merchantServiceRegistry.getService(merchant);
+        Optional<ProviderService> maybeMerchantService = merchantServiceRegistry.getService(merchant);
         if (maybeMerchantService.isPresent()) {
             maybeMerchantService.get().cancelOrder(cancelOrderRequest);
         } else {
@@ -44,8 +44,8 @@ public class PlatformService {
      * @param fileContent содержимое файла чека
      * @param fileName    имя файла чека
      */
-    public void sendReceipt(Merchant merchant, String orderId, byte[] fileContent, String fileName) {
-        Optional<MerchantService> maybeMerchantService = merchantServiceRegistry.getService(merchant);
+    public void sendReceipt(ProviderAccount merchant, String orderId, byte[] fileContent, String fileName) {
+        Optional<ProviderService> maybeMerchantService = merchantServiceRegistry.getService(merchant);
         if (maybeMerchantService.isPresent()) {
             maybeMerchantService.get().sendReceipt(orderId, fileContent, fileName);
         } else {

@@ -17,7 +17,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.util.MultiValueMap;
 import org.springframework.http.HttpEntity;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.properties.HellBitReceiptProperties;
 import net.rcetech.md.integrations.service.RequestService;
 
@@ -98,6 +98,6 @@ class HellBitReceiptOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnHellBitReceipt() {
-        assertEquals(Merchant.HELLBIT_RECEIPT, hellBitReceiptOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.HELLBIT_RECEIPT, hellBitReceiptOrderCreationService.getMerchant());
     }
 }

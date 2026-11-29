@@ -13,7 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.LotrienProperties;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Тест аккаунта lotrien без собственного класса. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
  * LOTRIEN_PDF живёт собственным классом (override sendReceipt()).
  */
 @ExtendWith(MockitoExtension.class)
@@ -44,12 +44,12 @@ class LotrienAccountServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new LotrienOrderCreationService(Merchant.LOTRIEN, restClient, lotrienProperties);
+        service = new LotrienOrderCreationService(ProviderAccount.LOTRIEN, restClient, lotrienProperties);
     }
 
     @Test
     void getMerchantShouldReturnLotrien() {
-        assertEquals(Merchant.LOTRIEN, service.getMerchant());
+        assertEquals(ProviderAccount.LOTRIEN, service.getMerchant());
     }
 
     @Test

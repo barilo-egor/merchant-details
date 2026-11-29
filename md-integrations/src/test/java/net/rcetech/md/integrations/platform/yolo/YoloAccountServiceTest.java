@@ -13,7 +13,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.config.JsonMappers;
 import net.rcetech.md.integrations.platform.DetailsResponse;
@@ -36,8 +36,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * Общий тест аккаунтов yolo без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт yolo попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт yolo попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class YoloAccountServiceTest {
@@ -54,11 +54,11 @@ class YoloAccountServiceTest {
 
     static final String[] ACCOUNTS = {"YOLO", "YOLO_SIM"};
 
-    static Stream<Merchant> accounts() {
-        return Stream.of(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Stream.of(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
-    private YoloOrderCreationService service(Merchant merchant) {
+    private YoloOrderCreationService service(ProviderAccount merchant) {
         YoloOrderCreationService service = new YoloOrderCreationService(merchant, restClient, yoloProperties,
                 callbackConfig);
         service.setRequestService(requestService);
@@ -68,13 +68,13 @@ class YoloAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"YOLO", "YOLO_SIM"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"YOLO", "YOLO_SIM"})
-    void uriBuilderShouldAddPathAndQuery(Merchant merchant) {
+    void uriBuilderShouldAddPathAndQuery(ProviderAccount merchant) {
         when(yoloProperties.accountId()).thenReturn("testId");
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         URI resultUri = service(merchant).uriBuilder(null).apply(uriBuilder);
@@ -86,7 +86,7 @@ class YoloAccountServiceTest {
 
     @MethodSource("merchantWithStoreKeyArgs")
     @ParameterizedTest
-    void headersShouldAddRequiredHeaders(Merchant merchant, String storeKey) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String storeKey) {
         String fakeToken = "mock_token_123";
         YoloOrderCreationService service = service(merchant);
         Object jwtDataObj = ReflectionTestUtils.getField(service, "jwtData");
@@ -109,7 +109,7 @@ class YoloAccountServiceTest {
 
     @MethodSource("merchantWithStoreKeyArgs")
     @ParameterizedTest
-    void headersShouldRefreshStoreTokenIfExpired(Merchant merchant, String storeKey) {
+    void headersShouldRefreshStoreTokenIfExpired(ProviderAccount merchant, String storeKey) {
         String oldToken = "old_expired_token";
         String newToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJidGMyNG1vbmV5QHNlY3JldHQubmV0IiwiaWF0IjoxNzcyNjI4ODUyLCJleHAiOjE3NzI3MTUyNTJ9.RF_EYOCCK6kL0zQnQcJQWP_cBDXx6GOxN_PPJxsp_S0";
         String formattedDate = Instant.now().plus(1, ChronoUnit.HOURS).toString();
@@ -135,7 +135,7 @@ class YoloAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"YOLO", "YOLO_SIM"})
-    void headersShouldRefreshTokenWhenTokenIsNull(Merchant merchant) {
+    void headersShouldRefreshTokenWhenTokenIsNull(ProviderAccount merchant) {
         String mockJwtJson = "{\"accessToken\":\"new_token\",\"expiresAt\":\"2025-12-31T23:59:59Z\"}";
 
         when(requestService.request(any(), any(), any(), any(), any()))
@@ -160,7 +160,7 @@ class YoloAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"YOLO", "YOLO_SIM"})
-    void bodyShouldMapCorrectly(Merchant merchant) {
+    void bodyShouldMapCorrectly(ProviderAccount merchant) {
         OrderCreationRequest request = new OrderCreationRequest();
         request.setAmount(1000);
         request.setMethod(Method.SBP.name());
@@ -177,7 +177,7 @@ class YoloAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"YOLO", "YOLO_SIM"})
-    void buildResponseShouldUseContactNumberWhenPresent(Merchant merchant) {
+    void buildResponseShouldUseContactNumberWhenPresent(ProviderAccount merchant) {
         Response response = new Response();
         response.setBankName("Sber");
         response.setContactNumber("79991234567");
@@ -194,7 +194,7 @@ class YoloAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"YOLO", "YOLO_SIM"})
-    void buildResponseShouldUseAccountNumberWhenContactMissing(Merchant merchant) {
+    void buildResponseShouldUseAccountNumberWhenContactMissing(ProviderAccount merchant) {
         Response response = new Response();
         response.setBankName("Tinkoff");
         response.setAccountNumber("123456789");

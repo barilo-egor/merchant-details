@@ -11,10 +11,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.searchlegacy.details.BotDetailsRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.searchlegacy.service.MerchantDetailsService;
+import net.rcetech.md.searchlegacy.service.ProviderDetailsService;
 
 import java.util.Map;
 import java.util.Optional;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
 class DetailsRequestProcessorServiceTest {
 
     @Mock
-    private MerchantDetailsService merchantDetailsService;
+    private ProviderDetailsService merchantDetailsService;
 
     @Mock
     private KafkaTemplate<String, DetailsResponse> kafkaTemplate;
@@ -102,7 +102,7 @@ class DetailsRequestProcessorServiceTest {
             Ozon bank 79879878787,ONLY_PAYS,PROCESS,6432
             """)
     @ParameterizedTest
-    void receiveShouldSendDetailsObjectIfDetailsFound(String details, Merchant merchant, String status, Integer amount) {
+    void receiveShouldSendDetailsObjectIfDetailsFound(String details, ProviderAccount merchant, String status, Integer amount) {
         BotDetailsRequest request = new BotDetailsRequest();
         String id = UUID.randomUUID().toString();
         request.setRequestId(id);

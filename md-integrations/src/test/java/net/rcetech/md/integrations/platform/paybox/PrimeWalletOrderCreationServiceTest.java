@@ -16,7 +16,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -55,7 +55,7 @@ class PrimeWalletOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnPrimeWallet() {
-        assertEquals(Merchant.PRIME_WALLET, primeWalletOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.PRIME_WALLET, primeWalletOrderCreationService.getMerchant());
     }
 
     @EnumSource(Method.class)
@@ -115,7 +115,7 @@ class PrimeWalletOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse detailsResponse = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.PRIME_WALLET, detailsResponse.getMerchant()),
+                () -> assertEquals(ProviderAccount.PRIME_WALLET, detailsResponse.getMerchant()),
                 () -> assertEquals(id.toString(), detailsResponse.getMerchantOrderId()),
                 () -> assertEquals(requisiteString, detailsResponse.getDetails()),
                 () -> assertEquals(bank, detailsResponse.getBank()),

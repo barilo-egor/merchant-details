@@ -11,7 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -30,8 +30,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов asgard без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт asgard попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт asgard попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class AsgardAccountServiceTest {
@@ -50,13 +50,13 @@ class AsgardAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ASGARD", "ASGARD_HIGH_CHECK", "ASGARD_SIM", "ASGARD_WT"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ASGARD", "ASGARD_HIGH_CHECK", "ASGARD_SIM", "ASGARD_WT"})
-    void uriBuilderShouldReturnCorrectPath(Merchant merchant) {
+    void uriBuilderShouldReturnCorrectPath(ProviderAccount merchant) {
         OrderCreationRequest request = new OrderCreationRequest();
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
 
@@ -68,7 +68,7 @@ class AsgardAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithHeaderArgs")
-    void headersShouldAddRequiredHeaders(Merchant merchant, String token, String secret, String signature) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String token, String secret, String signature) {
         String body = "{\"test\":\"json\"}";
 
         when(asgardProperties.token()).thenReturn(token);
@@ -89,7 +89,7 @@ class AsgardAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithBodyArgs")
-    void bodyShouldMapRequestCorrectly(Merchant merchant, Integer amount, String method, String merchantId,
+    void bodyShouldMapRequestCorrectly(ProviderAccount merchant, Integer amount, String method, String merchantId,
                                        String gatewayUrl, String callbackSecret) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
@@ -112,7 +112,7 @@ class AsgardAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ASGARD", "ASGARD_HIGH_CHECK", "ASGARD_SIM", "ASGARD_WT"})
-    void buildResponseShouldMapProperties(Merchant merchant) {
+    void buildResponseShouldMapProperties(ProviderAccount merchant) {
         Response response = new Response();
         Response.Requisites requisites = new Response.Requisites();
         requisites.setId("order-1");
@@ -139,8 +139,8 @@ class AsgardAccountServiceTest {
 
     static final String[] ACCOUNTS = {"ASGARD", "ASGARD_HIGH_CHECK", "ASGARD_SIM", "ASGARD_WT"};
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
     static Stream<Arguments> merchantWithHeaderArgs() {
@@ -155,7 +155,7 @@ class AsgardAccountServiceTest {
                 Arguments.of(m, 1000, "SBP", "M-456", "https://gateway.example.com", "secret-2")));
     }
 
-    private AsgardOrderCreationService service(Merchant merchant) {
+    private AsgardOrderCreationService service(ProviderAccount merchant) {
         return new AsgardOrderCreationService(merchant, restClient, asgardProperties,
                 signatureService, callbackConfig);
     }

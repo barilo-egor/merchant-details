@@ -3,7 +3,7 @@ package net.rcetech.md.integrations.platform.tronex;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.properties.TronExDLProperties;
@@ -16,7 +16,7 @@ public class TronExDeepLinkCreationService extends TronExOrderCreationService {
 
     protected TronExDeepLinkCreationService(@Qualifier("tronExRestClient") RestClient restClient,
                                             TronExDLProperties tronExDlProperties, CallbackConfig callbackConfig) {
-        super(Merchant.TRON_EX_DEEP_LINK, restClient, tronExDlProperties, callbackConfig);
+        super(ProviderAccount.TRON_EX_DEEP_LINK, restClient, tronExDlProperties, callbackConfig);
     }
 
     @Override
@@ -36,8 +36,8 @@ public class TronExDeepLinkCreationService extends TronExOrderCreationService {
 
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.TRON_EX_DEEP_LINK;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.TRON_EX_DEEP_LINK;
     }
 
 }

@@ -6,10 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpClientErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.FiatCutProperties;
@@ -24,7 +24,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 @Service
-public class FiatCutOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class FiatCutOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private final FiatCutProperties fiatCutProperties;
 
@@ -94,8 +94,8 @@ public class FiatCutOrderCreationService extends MerchantOrderCreationService<Re
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.FIAT_CUT;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.FIAT_CUT;
     }
 
 }

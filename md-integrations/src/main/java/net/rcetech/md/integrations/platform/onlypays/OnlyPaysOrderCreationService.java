@@ -6,9 +6,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.OnlyPaysProperties;
 
@@ -20,7 +20,7 @@ import java.util.function.Function;
 
 @Service
 @Slf4j
-public class OnlyPaysOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class OnlyPaysOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
     
     private final OnlyPaysProperties onlyPaysProperties;
     
@@ -31,8 +31,8 @@ public class OnlyPaysOrderCreationService extends MerchantOrderCreationService<R
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.ONLY_PAYS;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.ONLY_PAYS;
     }
 
     @Override

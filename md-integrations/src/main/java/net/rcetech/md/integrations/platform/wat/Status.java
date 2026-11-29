@@ -3,11 +3,11 @@ package net.rcetech.md.integrations.platform.wat;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @AllArgsConstructor
 @Getter
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     AWAITING_PAYMENT("awaiting_payment", "Ожидает оплаты"),
     FINISHED("finished", "Завершён"),
     CANCELED("canceled", "Отменён"),

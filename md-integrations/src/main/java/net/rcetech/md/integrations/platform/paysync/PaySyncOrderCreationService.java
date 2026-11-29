@@ -7,9 +7,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.PaySyncProperties;
@@ -22,7 +22,7 @@ import java.util.function.Function;
 
 @Service
 @Slf4j
-public class PaySyncOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class PaySyncOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private final PaySyncProperties paySyncProperties;
 
@@ -80,7 +80,7 @@ public class PaySyncOrderCreationService extends MerchantOrderCreationService<Re
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.PAYSYNC;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.PAYSYNC;
     }
 }

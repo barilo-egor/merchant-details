@@ -12,7 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.GoatxProperties;
@@ -28,8 +28,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов goatx без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт goatx попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт goatx попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class GoatxAccountServiceTest {
@@ -42,30 +42,30 @@ class GoatxAccountServiceTest {
 
     static final String[] ACCOUNTS = {"GOAT_X", "GOAT_X_SIM"};
 
-    static Stream<Merchant> accounts() {
-        return Stream.of(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Stream.of(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
-    private GoatxMerchantOrderCreationService service(Merchant merchant) {
-        return new GoatxMerchantOrderCreationService(merchant, restClient, goatxProperties);
+    private GoatxOrderCreationService service(ProviderAccount merchant) {
+        return new GoatxOrderCreationService(merchant, restClient, goatxProperties);
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GOAT_X", "GOAT_X_SIM"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GOAT_X", "GOAT_X_SIM"})
-    void uriBuilderShouldAddUriPath(Merchant merchant) {
+    void uriBuilderShouldAddUriPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/api/order/", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GOAT_X", "GOAT_X_SIM"})
-    void headersShouldAddRequiredHeaders(Merchant merchant) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant) {
         HttpHeaders headers = new HttpHeaders();
         service(merchant).headers(null, null).accept(headers);
         assertAll(
@@ -75,7 +75,7 @@ class GoatxAccountServiceTest {
 
     @MethodSource("merchantWithBodyArgs")
     @ParameterizedTest
-    void bodyShouldReturnMappedBody(Merchant merchant, Integer amount, String contractId, String method) {
+    void bodyShouldReturnMappedBody(ProviderAccount merchant, Integer amount, String contractId, String method) {
         OrderCreationRequest detailsRequest = spy(new OrderCreationRequest());
         detailsRequest.setAmount(amount);
         detailsRequest.setMethod(method);
@@ -96,7 +96,7 @@ class GoatxAccountServiceTest {
 
     @MethodSource("merchantWithPhoneResponseArgs")
     @ParameterizedTest
-    void buildResponseShouldBuildPhoneRequisiteResponse(Merchant merchant, String id, Status status,
+    void buildResponseShouldBuildPhoneRequisiteResponse(ProviderAccount merchant, String id, Status status,
                                                         String requisiteString, String bankName) {
         Response response = new Response();
         response.setId(id);
@@ -122,7 +122,7 @@ class GoatxAccountServiceTest {
 
     @MethodSource("merchantWithCardResponseArgs")
     @ParameterizedTest
-    void buildResponseShouldBuildCardRequisiteResponse(Merchant merchant, String requisiteString, String bankName) {
+    void buildResponseShouldBuildCardRequisiteResponse(ProviderAccount merchant, String requisiteString, String bankName) {
         Response response = new Response();
         response.setId("id");
         response.setStatus(Status.PENDING);

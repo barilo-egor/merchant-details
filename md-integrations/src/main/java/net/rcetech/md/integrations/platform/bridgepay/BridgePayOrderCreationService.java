@@ -4,8 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.BridgePayProperties;
@@ -37,9 +37,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 @Slf4j
-public class BridgePayOrderCreationService extends MerchantOrderCreationService<Response, BridgeCallback> {
+public class BridgePayOrderCreationService extends ProviderOrderCreationService<Response, BridgeCallback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     private final BridgePayProperties bridgePayProperties;
 
@@ -49,7 +49,7 @@ public class BridgePayOrderCreationService extends MerchantOrderCreationService<
 
     private final SleepingService sleepingService;
 
-    public BridgePayOrderCreationService(Merchant merchant, RestClient restClient,
+    public BridgePayOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                             BridgePayProperties bridgePayProperties,
                                             SignatureService signatureService, CallbackConfig callbackConfig,
                                             SleepingService sleepingService) {
@@ -62,7 +62,7 @@ public class BridgePayOrderCreationService extends MerchantOrderCreationService<
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

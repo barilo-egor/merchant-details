@@ -8,7 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.CashOutProperties;
@@ -34,7 +34,7 @@ class CashOutOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnCashOutMerchant() {
-        assertEquals(Merchant.CASH_OUT, service.getMerchant());
+        assertEquals(ProviderAccount.CASH_OUT, service.getMerchant());
     }
 
 

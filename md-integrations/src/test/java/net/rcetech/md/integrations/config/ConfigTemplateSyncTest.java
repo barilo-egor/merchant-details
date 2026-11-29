@@ -1,8 +1,8 @@
 package net.rcetech.md.integrations.config;
 
-import net.rcetech.md.meta.merchant.MerchantCatalog;
-import net.rcetech.md.meta.merchant.MerchantSpec;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import net.rcetech.md.meta.provider.ProviderAccountCatalog;
+import net.rcetech.md.meta.provider.ProviderAccountSpec;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -39,9 +39,9 @@ class ConfigTemplateSyncTest {
     void everyPropertiesPrefixHasTemplateAndFixtureGroup() throws IOException {
         Set<String> prefixes = collectPrefixes();
         // Префиксы справочника мерчантов привязываются фабрикой по префиксу — группа нужна и им тоже.
-        prefixes.addAll(java.util.Arrays.stream(Merchant.values())
-                .map(MerchantCatalog::of)
-                .map(MerchantSpec::configPrefix)
+        prefixes.addAll(java.util.Arrays.stream(ProviderAccount.values())
+                .map(ProviderAccountCatalog::of)
+                .map(ProviderAccountSpec::configPrefix)
                 .toList());
 
         Set<String> templateKeys = topLevelKeys(findRepoRoot().resolve("config_template/config.yml"));
@@ -58,9 +58,9 @@ class ConfigTemplateSyncTest {
     @Test
     void everyTemplateAndFixtureGroupHasPropertiesPrefix() throws IOException {
         Set<String> prefixes = collectPrefixes();
-        prefixes.addAll(java.util.Arrays.stream(Merchant.values())
-                .map(MerchantCatalog::of)
-                .map(MerchantSpec::configPrefix)
+        prefixes.addAll(java.util.Arrays.stream(ProviderAccount.values())
+                .map(ProviderAccountCatalog::of)
+                .map(ProviderAccountSpec::configPrefix)
                 .toList());
 
         Set<String> templateKeys = topLevelKeys(findRepoRoot().resolve("config_template/config.yml"));

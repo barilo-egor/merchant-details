@@ -7,10 +7,10 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.PayBoxProperties;
@@ -26,22 +26,22 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 @Slf4j
-public class PayBoxOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class PayBoxOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private static final String MESSAGE_FIELD = "message";
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     protected final PayBoxProperties payBoxProperties;
 
-    public PayBoxOrderCreationService(Merchant merchant, RestClient restClient, PayBoxProperties payBoxProperties) {
+    public PayBoxOrderCreationService(ProviderAccount merchant, RestClient restClient, PayBoxProperties payBoxProperties) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
         this.payBoxProperties = payBoxProperties;
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

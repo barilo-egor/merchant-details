@@ -4,7 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.properties.HesoyamSimProperties;
 
@@ -16,7 +16,7 @@ public class HesoyamSimOrderCreationService extends GambitOrderCreationService {
 
     protected HesoyamSimOrderCreationService(@Qualifier("hesoyamRestClient") RestClient hesoyamRestClient,
                                              HesoyamSimProperties hesoyamSimProperties) {
-        super(Merchant.HESOYAM_SIM, hesoyamRestClient, hesoyamSimProperties);
+        super(ProviderAccount.HESOYAM_SIM, hesoyamRestClient, hesoyamSimProperties);
     }
 
     protected HesoyamMethod parseDetailsMethod(String method) {
@@ -37,8 +37,8 @@ public class HesoyamSimOrderCreationService extends GambitOrderCreationService {
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.HESOYAM_SIM;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.HESOYAM_SIM;
     }
 
 }

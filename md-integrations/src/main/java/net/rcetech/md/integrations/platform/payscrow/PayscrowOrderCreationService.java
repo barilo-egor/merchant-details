@@ -6,9 +6,9 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.PayscrowProperties;
 import tools.jackson.core.JacksonException;
@@ -23,7 +23,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 @Slf4j
-public class PayscrowOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class PayscrowOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private static final String SUCCESS_FIELD = "success";
 
@@ -31,11 +31,11 @@ public class PayscrowOrderCreationService extends MerchantOrderCreationService<R
 
     private static final int AMOUNT_BOUND = 10_000;
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     private final PayscrowProperties payscrowProperties;
 
-    public PayscrowOrderCreationService(Merchant merchant, RestClient restClient,
+    public PayscrowOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                         PayscrowProperties payscrowProperties) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -43,14 +43,14 @@ public class PayscrowOrderCreationService extends MerchantOrderCreationService<R
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 
     @Override
     protected Predicate<OrderCreationRequest> isValidRequestPredicate(String merchantMethod) {
         // Ограничение суммы метода TRIANGLE действовало только для аккаунта PAYSCROW.
-        if (!Merchant.PAYSCROW.equals(merchant)) {
+        if (!ProviderAccount.PAYSCROW.equals(merchant)) {
             return request -> true;
         }
         return detailsRequest -> {
@@ -78,7 +78,7 @@ public class PayscrowOrderCreationService extends MerchantOrderCreationService<R
         request.setAmount(detailsRequest.getAmount());
         request.setPaymentMethod(parseMethod(detailsRequest.getMethod(), Method.class));
         request.setClientOrderId(UUID.randomUUID().toString());
-        request.setUniqueAmount(Merchant.PAYSCROW.equals(getMerchant()) ? true : null);
+        request.setUniqueAmount(ProviderAccount.PAYSCROW.equals(getMerchant()) ? true : null);
         return request;
     }
 

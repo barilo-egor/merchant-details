@@ -8,10 +8,10 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.PrismaPayProperties;
@@ -27,7 +27,7 @@ import java.util.function.Function;
 
 @Slf4j
 @Service
-public class PrismaPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class PrismaPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private final PrismaPayProperties prismaPayProperties;
 
@@ -114,8 +114,8 @@ public class PrismaPayOrderCreationService extends MerchantOrderCreationService<
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.PRISMA_PAY;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.PRISMA_PAY;
     }
 
 }

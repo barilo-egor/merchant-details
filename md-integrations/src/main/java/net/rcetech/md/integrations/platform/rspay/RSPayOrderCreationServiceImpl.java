@@ -3,7 +3,7 @@ package net.rcetech.md.integrations.platform.rspay;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.meta.enums.RequiredReceipt;
@@ -17,7 +17,7 @@ public class RSPayOrderCreationServiceImpl extends RSPayOrderCreationService {
     protected RSPayOrderCreationServiceImpl(@Qualifier("rsPayRestClient") RestClient restClient,
                                             RSPayImplProperties rsPayProperties, CallbackConfig callbackConfig,
                                             SignatureService signatureService) {
-        super(Merchant.RS_PAY, restClient, rsPayProperties, callbackConfig, signatureService);
+        super(ProviderAccount.RS_PAY, restClient, rsPayProperties, callbackConfig, signatureService);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class RSPayOrderCreationServiceImpl extends RSPayOrderCreationService {
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.RS_PAY;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.RS_PAY;
     }
 
 }

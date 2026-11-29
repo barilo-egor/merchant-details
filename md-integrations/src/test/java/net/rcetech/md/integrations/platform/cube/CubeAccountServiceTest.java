@@ -11,7 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -26,8 +26,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов cube без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт cube попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт cube попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class CubeAccountServiceTest {
@@ -43,20 +43,20 @@ class CubeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"CUBE", "CUBE_HIGH_CHECK", "CUBE_LOW_CHECK", "CUBE_SIM"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"CUBE", "CUBE_HIGH_CHECK", "CUBE_LOW_CHECK", "CUBE_SIM"})
-    void uriBuilderShouldAddPath(Merchant merchant) {
+    void uriBuilderShouldAddPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/transactions/payin", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @ParameterizedTest
     @MethodSource("merchantWithHeaderArgs")
-    void headersShouldAddRequiredHeaders(Merchant merchant, String key, String privateKey) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String key, String privateKey) {
         HttpHeaders headers = new HttpHeaders();
         when(cubeProperties.key()).thenReturn(key);
         when(cubeProperties.privateKey()).thenReturn(privateKey);
@@ -70,7 +70,7 @@ class CubeAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithBodyArgs")
-    void bodyShouldBuildRequestObject(Merchant merchant, Integer amount, Method method) {
+    void bodyShouldBuildRequestObject(ProviderAccount merchant, Integer amount, Method method) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
         detailsRequest.setId("123456789");
@@ -87,7 +87,7 @@ class CubeAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithCallbackArgs")
-    void bodyShouldSetCallbackUrlCorrectly(Merchant merchant, String gatewayUrl, String secret, String dealId) {
+    void bodyShouldSetCallbackUrlCorrectly(ProviderAccount merchant, String gatewayUrl, String secret, String dealId) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(1000);
         detailsRequest.setMethod("CARD");
@@ -109,7 +109,7 @@ class CubeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"CUBE", "CUBE_HIGH_CHECK", "CUBE_LOW_CHECK", "CUBE_SIM"})
-    void buildResponseShouldHandleDoubleAmount(Merchant merchant) {
+    void buildResponseShouldHandleDoubleAmount(ProviderAccount merchant) {
         Response response = new Response();
         Response.Data data = new Response.Data();
         data.setInternalId("INT-123456");
@@ -130,7 +130,7 @@ class CubeAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"CUBE", "CUBE_HIGH_CHECK", "CUBE_LOW_CHECK", "CUBE_SIM"})
-    void buildResponseShouldSetBankAndDetails(Merchant merchant) {
+    void buildResponseShouldSetBankAndDetails(ProviderAccount merchant) {
         Response response = new Response();
         Response.Data data = new Response.Data();
         data.setInternalId("INT-123456");
@@ -151,8 +151,8 @@ class CubeAccountServiceTest {
 
     static final String[] ACCOUNTS = {"CUBE", "CUBE_HIGH_CHECK", "CUBE_LOW_CHECK", "CUBE_SIM"};
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
     static Stream<Arguments> merchantWithHeaderArgs() {
@@ -173,7 +173,7 @@ class CubeAccountServiceTest {
                 Arguments.of(m, "https://api.example.com", "secret123", "123456")));
     }
 
-    private CubeOrderCreationService service(Merchant merchant) {
+    private CubeOrderCreationService service(ProviderAccount merchant) {
         return new CubeOrderCreationService(merchant, restClient, cubeProperties, callbackConfig);
     }
 }

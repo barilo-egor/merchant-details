@@ -1,7 +1,7 @@
 package net.rcetech.md.searchlegacy.kafka;
 
 import org.junit.jupiter.api.Test;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 
 import java.nio.charset.StandardCharsets;
@@ -21,7 +21,7 @@ class DetailsResponseSerializerTest {
     @Test
     void serializeShouldWriteBankAndDetailsAsOneField() {
         DetailsResponse response = new DetailsResponse();
-        response.setMerchant(Merchant.ALFA_TEAM);
+        response.setMerchant(ProviderAccount.ALFA_TEAM);
         response.setBank("Сбербанк");
         response.setDetails("2200 0000 0000 0000");
 

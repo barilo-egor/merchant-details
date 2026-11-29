@@ -2,7 +2,7 @@ package net.rcetech.md.integrations.platform.smackpay;
 
 import lombok.extern.slf4j.Slf4j;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.SmackPayProperties;
@@ -11,7 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.net.URI;
 import java.util.Optional;
@@ -21,7 +21,7 @@ import java.util.function.Function;
 
 @Slf4j
 @Service
-public class SmackPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class SmackPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private final SmackPayProperties smackPayProperties;
     private final SmackPayClientIds clientIds;
@@ -88,8 +88,8 @@ public class SmackPayOrderCreationService extends MerchantOrderCreationService<R
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.SMACK_PAY;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.SMACK_PAY;
     }
 
 }

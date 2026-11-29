@@ -12,10 +12,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
-import net.rcetech.md.meta.exception.MerchantMethodNotFoundException;
+import net.rcetech.md.meta.exception.ProviderMethodNotFoundException;
 import net.rcetech.md.integrations.properties.GambitProperties;
 
 import java.math.BigDecimal;
@@ -30,8 +30,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов gambit/hesoyam без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт gambit попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт gambit попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class GambitAccountServiceTest {
@@ -44,30 +44,30 @@ class GambitAccountServiceTest {
 
     static final String[] ACCOUNTS = {"GAMBIT", "HESOYAM"};
 
-    static Stream<Merchant> accounts() {
-        return Stream.of(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Stream.of(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
-    private GambitOrderCreationService service(Merchant merchant) {
+    private GambitOrderCreationService service(ProviderAccount merchant) {
         return new GambitOrderCreationService(merchant, restClient, gambitProperties);
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GAMBIT", "HESOYAM"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GAMBIT", "HESOYAM"})
-    void uriBuilderShouldAddPath(Merchant merchant) {
+    void uriBuilderShouldAddPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/orders/init", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @MethodSource("merchantWithKeyArgs")
     @ParameterizedTest
-    void headersShouldAddRequiredHeaders(Merchant merchant, String key) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String key) {
         when(gambitProperties.key()).thenReturn(key);
         HttpHeaders headers = new HttpHeaders();
         service(merchant).headers(null, null).accept(headers);
@@ -78,7 +78,7 @@ class GambitAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GAMBIT", "HESOYAM"})
-    void bodyShouldMapAmount(Merchant merchant) {
+    void bodyShouldMapAmount(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(5000);
         detailsRequest.setMethod("CARD");
@@ -88,10 +88,10 @@ class GambitAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GAMBIT", "HESOYAM"})
-    void bodyShouldParseMethodByMerchant(Merchant merchant) {
+    void bodyShouldParseMethodByMerchant(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(1000);
-        if (Merchant.HESOYAM == merchant) {
+        if (ProviderAccount.HESOYAM == merchant) {
             detailsRequest.setMethod("QR");
             assertEquals(HesoyamMethod.QR, service(merchant).body(detailsRequest).getMethod());
         } else {
@@ -102,16 +102,16 @@ class GambitAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"GAMBIT", "HESOYAM"})
-    void bodyShouldThrowIfMethodIsOfAnotherAccount(Merchant merchant) {
+    void bodyShouldThrowIfMethodIsOfAnotherAccount(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(1000);
-        detailsRequest.setMethod(Merchant.HESOYAM == merchant ? "MOBILE" : "QR");
-        assertThrows(MerchantMethodNotFoundException.class, () -> service(merchant).body(detailsRequest));
+        detailsRequest.setMethod(ProviderAccount.HESOYAM == merchant ? "MOBILE" : "QR");
+        assertThrows(ProviderMethodNotFoundException.class, () -> service(merchant).body(detailsRequest));
     }
 
     @MethodSource("merchantWithCardResponseArgs")
     @ParameterizedTest
-    void buildResponseShouldBuildIfCardResponseObject(Merchant merchant, Double amount, String id, Status status,
+    void buildResponseShouldBuildIfCardResponseObject(ProviderAccount merchant, Double amount, String id, Status status,
                                                       String bankName, String cardValue) {
         Response response = new Response();
         response.setId(id);
@@ -139,7 +139,7 @@ class GambitAccountServiceTest {
 
     @MethodSource("merchantWithPhoneResponseArgs")
     @ParameterizedTest
-    void buildResponseShouldBuildIfPhoneResponseObject(Merchant merchant, Double amount, String id, Status status,
+    void buildResponseShouldBuildIfPhoneResponseObject(ProviderAccount merchant, Double amount, String id, Status status,
                                                        String bankName, String phoneValue) {
         Response response = new Response();
         response.setId(id);

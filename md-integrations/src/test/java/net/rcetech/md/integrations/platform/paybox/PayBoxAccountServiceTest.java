@@ -17,7 +17,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -42,8 +42,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов paybox без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт paybox попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт paybox попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class PayBoxAccountServiceTest {
@@ -62,13 +62,13 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @MethodSource("merchantWithMethods")
-    void uriBuilderShouldSetPathDependsOnMethod(Merchant merchant, Method method) {
+    void uriBuilderShouldSetPathDependsOnMethod(ProviderAccount merchant, Method method) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setMethod(method.name());
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
@@ -79,7 +79,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithTokens")
-    void headersShouldSetRequiredHeaders(Merchant merchant, String token) {
+    void headersShouldSetRequiredHeaders(ProviderAccount merchant, String token) {
         when(payBoxProperties.token()).thenReturn(token);
         HttpHeaders headers = new HttpHeaders();
         OrderCreationRequest creationRequest = new OrderCreationRequest();
@@ -93,7 +93,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithAmounts")
-    void bodyShouldBuildRequestObject(Merchant merchant, int amount) {
+    void bodyShouldBuildRequestObject(ProviderAccount merchant, int amount) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
         detailsRequest.setMethod(Method.CARD.name());
@@ -108,7 +108,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithCardResponseArgs")
-    void buildResponseShouldBuildRequisiteResponseObjectWithCardNumber(Merchant merchant, Long id,
+    void buildResponseShouldBuildRequisiteResponseObjectWithCardNumber(ProviderAccount merchant, Long id,
                                                                       String requisiteString, String bank) {
         Response response = new Response();
         response.setId(id);
@@ -129,7 +129,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithPhoneResponseArgs")
-    void buildResponseShouldBuildRequisiteResponseObjectWithPhoneNumber(Merchant merchant, String requisiteString) {
+    void buildResponseShouldBuildRequisiteResponseObjectWithPhoneNumber(ProviderAccount merchant, String requisiteString) {
         Response response = new Response();
         response.setId(1L);
         response.setPhoneNumber(requisiteString);
@@ -146,7 +146,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasCode1AndMessageAndInternalServerError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasCode1AndMessageAndInternalServerError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -169,7 +169,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfInternalServerErrorWithInternalServerErrorMessage(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfInternalServerErrorWithInternalServerErrorMessage(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -189,7 +189,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfInternalServerErrorWithNotInternalServerErrorMessage(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfInternalServerErrorWithNotInternalServerErrorMessage(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -209,7 +209,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfInternalServerErrorWithoutMessage(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfInternalServerErrorWithoutMessage(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -226,7 +226,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrownAndInternalServerError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrownAndInternalServerError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -240,7 +240,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfExceptionNotInternalServerError(Merchant merchant) {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfExceptionNotInternalServerError(ProviderAccount merchant) {
         PayBoxOrderCreationService service = service(merchant);
         assertFalse(service.isNoDetailsExceptionPredicate().test(
                 Mockito.mock(HttpClientErrorException.BadRequest.class)
@@ -255,7 +255,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfMessageNotUnableToGetRequisites(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfMessageNotUnableToGetRequisites(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -278,7 +278,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotMessageAndInternalServerError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotMessageAndInternalServerError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -298,7 +298,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfCodeNot1AndInternalServerError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfCodeNot1AndInternalServerError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -317,7 +317,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoCodeAndInternalServerError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoCodeAndInternalServerError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -333,7 +333,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasAmountErrorAndUnprocessableEntity(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasAmountErrorAndUnprocessableEntity(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -363,7 +363,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfMessageNotAmountShouldBeAndUnprocessableEntity(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfMessageNotAmountShouldBeAndUnprocessableEntity(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -393,7 +393,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithSizes")
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfAmountSizeNot1AndUnprocessableEntity(Merchant merchant, int size)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfAmountSizeNot1AndUnprocessableEntity(ProviderAccount merchant, int size)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -420,7 +420,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfAmountNotArrayAndUnprocessableEntity(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfAmountNotArrayAndUnprocessableEntity(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -446,7 +446,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfErrorsHasNoAmountAndUnprocessableEntity(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfErrorsHasNoAmountAndUnprocessableEntity(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -469,7 +469,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasNoErrorsAndUnprocessableEntity(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasNoErrorsAndUnprocessableEntity(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -489,7 +489,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfCodeNot422AndUnprocessableEntity(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfCodeNot422AndUnprocessableEntity(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -508,7 +508,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasNoCodeAndUnprocessableEntity(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfHasNoCodeAndUnprocessableEntity(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         PayBoxOrderCreationService service = service(merchant);
@@ -524,7 +524,7 @@ class PayBoxAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithCancelArgs")
-    void makeCancelRequestShouldMakeRequest(Merchant merchant, String orderId, Method method) {
+    void makeCancelRequestShouldMakeRequest(ProviderAccount merchant, String orderId, Method method) {
         PayBoxOrderCreationService service = service(merchant);
         service.setRequestService(requestService);
         CancelOrderRequest cancelOrderRequest = new CancelOrderRequest();
@@ -540,8 +540,8 @@ class PayBoxAccountServiceTest {
 
     static final String[] ACCOUNTS = {"BUCKS_PAY", "BUCKS_PAY_SIM", "PW_PAY"};
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
     static Stream<Arguments> merchantWithMethods() {
@@ -586,7 +586,7 @@ class PayBoxAccountServiceTest {
                 Arguments.of(m, "578f16e0-5941-4330-80c3-b2d22ef302b8", Method.SBP)));
     }
 
-    private PayBoxOrderCreationService service(Merchant merchant) {
+    private PayBoxOrderCreationService service(ProviderAccount merchant) {
         return new PayBoxOrderCreationService(merchant, restClient, payBoxProperties);
     }
 }

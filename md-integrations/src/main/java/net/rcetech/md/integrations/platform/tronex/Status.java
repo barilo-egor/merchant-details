@@ -3,11 +3,11 @@ package net.rcetech.md.integrations.platform.tronex;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @AllArgsConstructor
 @Getter
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     CREATED("created", "Ожидает оплаты"),
     IN_PROGRESS("in_progress", "В процессе"),
     COMPLETED("completed", "Завершен"),

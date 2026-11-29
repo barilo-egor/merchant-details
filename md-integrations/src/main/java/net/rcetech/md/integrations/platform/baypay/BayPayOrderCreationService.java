@@ -8,10 +8,10 @@ import org.springframework.web.client.RestClient;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.BayPayProperties;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -21,15 +21,15 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class BayPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class BayPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     private final BayPayProperties bayPayProperties;
 
     private final CallbackConfig callbackConfig;
 
-    public BayPayOrderCreationService(Merchant merchant, RestClient restClient, BayPayProperties bayPayProperties,
+    public BayPayOrderCreationService(ProviderAccount merchant, RestClient restClient, BayPayProperties bayPayProperties,
                                       CallbackConfig callbackConfig) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -38,7 +38,7 @@ public class BayPayOrderCreationService extends MerchantOrderCreationService<Res
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

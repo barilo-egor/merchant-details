@@ -14,7 +14,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
@@ -35,8 +35,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов baypay без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт baypay попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт baypay попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class BayPayAccountServiceTest {
@@ -57,11 +57,11 @@ class BayPayAccountServiceTest {
 
     static final String[] ACCOUNTS = {"BAY_PAY", "BAY_PAY_HIGH_CHECK", "BAY_PAY_LOW_CHECK"};
 
-    static Stream<Merchant> accounts() {
-        return Stream.of(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Stream.of(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
-    private BayPayOrderCreationService service(Merchant merchant) {
+    private BayPayOrderCreationService service(ProviderAccount merchant) {
         BayPayOrderCreationService service = new BayPayOrderCreationService(merchant, restClient,
                 bayPayProperties, callbackConfig);
         service.setRequestService(requestService);
@@ -70,13 +70,13 @@ class BayPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BAY_PAY", "BAY_PAY_HIGH_CHECK", "BAY_PAY_LOW_CHECK"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BAY_PAY", "BAY_PAY_HIGH_CHECK", "BAY_PAY_LOW_CHECK"})
-    void shouldBuildCorrectCreationUri(Merchant merchant) {
+    void shouldBuildCorrectCreationUri(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
 
         Function<UriBuilder, URI> builderFunction = service(merchant).uriBuilder(detailsRequest);
@@ -87,7 +87,7 @@ class BayPayAccountServiceTest {
 
     @MethodSource("merchantWithApiKeyArgs")
     @ParameterizedTest
-    void shouldPopulateRequiredHeaders(Merchant merchant, String apiKey) {
+    void shouldPopulateRequiredHeaders(ProviderAccount merchant, String apiKey) {
         when(bayPayProperties.apiKey()).thenReturn(apiKey);
 
         HttpHeaders headers = new HttpHeaders();
@@ -102,7 +102,7 @@ class BayPayAccountServiceTest {
 
     @MethodSource("merchantWithBodyArgs")
     @ParameterizedTest
-    void shouldBuildRequestBodyCorrectly(Merchant merchant, Integer amount, String method, String gatewayUrl,
+    void shouldBuildRequestBodyCorrectly(ProviderAccount merchant, Integer amount, String method, String gatewayUrl,
                                          String callbackSecret) {
         when(callbackConfig.getGatewayUrl()).thenReturn(gatewayUrl);
         when(callbackConfig.getCallbackSecret()).thenReturn(callbackSecret);
@@ -128,7 +128,7 @@ class BayPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BAY_PAY", "BAY_PAY_HIGH_CHECK", "BAY_PAY_LOW_CHECK"})
-    void shouldBuildDetailsResponseFromGatewayResponse(Merchant merchant) {
+    void shouldBuildDetailsResponseFromGatewayResponse(ProviderAccount merchant) {
         Response gatewayResponse = new Response();
         Response.Data data = new Response.Data();
         data.setId("inv_987456");
@@ -159,7 +159,7 @@ class BayPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"BAY_PAY", "BAY_PAY_HIGH_CHECK", "BAY_PAY_LOW_CHECK"})
-    void shouldMakeCorrectCancelRequest(Merchant merchant) {
+    void shouldMakeCorrectCancelRequest(ProviderAccount merchant) {
         CancelOrderRequest cancelOrderRequest = new CancelOrderRequest();
         cancelOrderRequest.setOrderId("baypay_order_777");
 
