@@ -21,7 +21,7 @@ public class ApiMerchantConfigGrpcMapper {
 
         if (dto.merchant() != null) {
             builder.setMerchant(dto.merchant().name());
-            builder.setCurrency(MerchantCatalog.of(dto.merchant()).getCurrency().name());
+            builder.setCurrency(MerchantCatalog.of(dto.merchant()).currency().name());
             builder.setFamily(MerchantFamily.of(dto.merchant()).name());
         }
         if (dto.maxAmount() != null) {

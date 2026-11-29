@@ -66,7 +66,7 @@ public class ApiMerchantConfigService {
         int nextOrder = maxOrder + 1;
         List<ApiMerchantConfig> toCreate = new ArrayList<>(missingMerchants.size());
         for (Merchant merchant : missingMerchants) {
-            FiatCurrency currency = MerchantCatalog.of(merchant).getCurrency();
+            FiatCurrency currency = MerchantCatalog.of(merchant).currency();
             toCreate.add(ApiMerchantConfig.builder()
                     .isOn(false)
                     .merchant(merchant)
@@ -142,7 +142,7 @@ public class ApiMerchantConfigService {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Неизвестная валюта владельца: " + ownerFiatCurrency);
         }
-        FiatCurrency merchantCurrency = MerchantCatalog.of(config.getMerchant()).getCurrency();
+        FiatCurrency merchantCurrency = MerchantCatalog.of(config.getMerchant()).currency();
         if (ownerCurrency != merchantCurrency) {
             throw new MerchantCurrencyMismatchException(
                     "Мерчант %s работает в %s, а валюта API-клиента — %s. Включение отклонено."
