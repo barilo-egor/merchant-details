@@ -75,7 +75,7 @@ class MerchantConfigServiceTest {
         verify(merchantConfigRepository, times(Merchant.values().length)).save(captor.capture());
         List<MerchantConfig> saved = captor.getAllValues();
         for (MerchantConfig config : saved) {
-            var currency = net.rcetech.md.meta.merchant.MerchantCatalog.of(config.getMerchant()).getCurrency();
+            var currency = net.rcetech.md.meta.merchant.MerchantCatalog.of(config.getMerchant()).currency();
             assertEquals(currency.getDefaultMaxAmount(), config.getMaxAmount(),
                     "Максимальный лимит " + config.getMerchant() + " должен быть из " + currency);
             assertEquals(currency.getDefaultMinAmount(), config.getMinAmount(),

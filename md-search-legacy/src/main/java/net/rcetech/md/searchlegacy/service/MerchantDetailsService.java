@@ -152,14 +152,14 @@ public class MerchantDetailsService {
             return List.of();
         }
         List<MerchantConfig> filtered = merchantConfigList.stream()
-                .filter(config -> MerchantCatalog.of(config.getMerchant()).getCurrency() == fiatCurrency)
+                .filter(config -> MerchantCatalog.of(config.getMerchant()).currency() == fiatCurrency)
                 .toList();
         int filteredOut = merchantConfigList.size() - filtered.size();
         if (filteredOut > 0) {
             log.info("Отфильтровано {} мерчантов по валюте {} для сделки {}: {}",
                     filteredOut, fiatCurrency, request.getId(),
                     merchantConfigList.stream()
-                            .filter(config -> MerchantCatalog.of(config.getMerchant()).getCurrency() != fiatCurrency)
+                            .filter(config -> MerchantCatalog.of(config.getMerchant()).currency() != fiatCurrency)
                             .map(config -> config.getMerchant().name())
                             .collect(Collectors.joining(",")));
             meterRegistry.counter(Metrics.GET_DETAILS_RESULT,

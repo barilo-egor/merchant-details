@@ -92,14 +92,14 @@ public class ApiMerchantDetailsService {
                                                      ApiDetailsRequest request) {
         FiatCurrency fiatCurrency = request.getFiatCurrency() != null ? request.getFiatCurrency() : FiatCurrency.RUB;
         List<ApiMerchantConfig> filtered = merchantConfigList.stream()
-                .filter(config -> MerchantCatalog.of(config.getMerchant()).getCurrency() == fiatCurrency)
+                .filter(config -> MerchantCatalog.of(config.getMerchant()).currency() == fiatCurrency)
                 .toList();
         int filteredOut = merchantConfigList.size() - filtered.size();
         if (filteredOut > 0) {
             log.info("Отфильтровано {} мерчантов по валюте {} для api-сделки {}: {}",
                     filteredOut, fiatCurrency, request.getInternalId(),
                     merchantConfigList.stream()
-                            .filter(config -> MerchantCatalog.of(config.getMerchant()).getCurrency() != fiatCurrency)
+                            .filter(config -> MerchantCatalog.of(config.getMerchant()).currency() != fiatCurrency)
                             .map(config -> config.getMerchant().name())
                             .collect(Collectors.joining(",")));
             meterRegistry.counter(Metrics.GET_DETAILS_RESULT_API,

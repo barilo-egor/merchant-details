@@ -3,9 +3,10 @@ package net.rcetech.md.integrations.service;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import tgb.cryptoexchange.commons.enums.Merchant;
-import net.rcetech.md.integrations.constants.MerchantConstants;
 import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.PlatformRegistry;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
+import net.rcetech.md.meta.merchant.MerchantCatalog;
 import net.rcetech.md.meta.exception.MerchantMethodNotFoundException;
 
 import java.util.*;
@@ -13,6 +14,9 @@ import java.util.stream.Collectors;
 
 /**
  * Сервис для работы с категориями мерчантов({@link RequestMethod}).
+ * Данные берутся из {@link PlatformRegistry} (справочник + методы площадок);
+ * у площадки с несколькими методами одной категории выбор задан явно —
+ * порядок объявления констант enum'а на результат не влияет.
  */
 @Service
 public class RequestMethodService {
@@ -21,17 +25,53 @@ public class RequestMethodService {
 
     private final Map<RequestMethod, Set<Merchant>> merchants = new EnumMap<>(RequestMethod.class);
 
+    private final PlatformRegistry platformRegistry;
+
+    public RequestMethodService(PlatformRegistry platformRegistry) {
+        this.platformRegistry = platformRegistry;
+    }
+
     @PostConstruct
     public void init() {
-        for (MerchantConstants merchantConstant : MerchantConstants.values()) {
-            for (MerchantMethod merchantMethod : merchantConstant.getMethods()) {
-                if (merchantMethod.getRequestMethod().isPresent()) {
-                    merchantMethods.computeIfAbsent(
-                                    merchantMethod.getRequestMethod().get(),
-                                    m -> new EnumMap<>(Merchant.class)
-                            )
-                            .put(Merchant.valueOf(merchantConstant.name()), merchantMethod);
+        for (Merchant merchant : Merchant.values()) {
+            Map<RequestMethod, String> explicit = platformRegistry.explicitCategoryMethods(merchant);
+            Map<RequestMethod, List<String>> duplicatesWithoutExplicit = new EnumMap<>(RequestMethod.class);
+            Set<RequestMethod> explicitFound = EnumSet.noneOf(RequestMethod.class);
+            for (MerchantMethod merchantMethod : platformRegistry.methods(merchant)) {
+                Optional<RequestMethod> requestMethod = merchantMethod.getRequestMethod();
+                if (requestMethod.isEmpty()) {
+                    continue;
                 }
+                RequestMethod category = requestMethod.get();
+                Map<Merchant, MerchantMethod> byMerchant = merchantMethods.computeIfAbsent(
+                        category, m -> new EnumMap<>(Merchant.class));
+                if (explicit.containsKey(category)) {
+                    // Явное соответствие: для категории участвует только указанный метод,
+                    // независимо от порядка объявления enum'а.
+                    if (merchantMethod.name().equals(explicit.get(category))) {
+                        byMerchant.put(merchant, merchantMethod);
+                        explicitFound.add(category);
+                    }
+                } else if (byMerchant.containsKey(merchant)) {
+                    duplicatesWithoutExplicit.computeIfAbsent(category, c -> new ArrayList<>())
+                            .add(merchantMethod.name());
+                } else {
+                    byMerchant.put(merchant, merchantMethod);
+                }
+            }
+            Set<RequestMethod> notFound = explicit.isEmpty() ? EnumSet.noneOf(RequestMethod.class) : EnumSet.copyOf(explicit.keySet());
+            notFound.removeAll(explicitFound);
+            if (!notFound.isEmpty()) {
+                throw new IllegalStateException(
+                        ("Явные методы %s для мерчанта %s не найдены среди методов площадки %s "
+                                + "(проверьте explicitCategoryMethods в PlatformRegistry)").formatted(
+                                notFound, merchant, MerchantCatalog.of(merchant).platform()));
+            }
+            if (!duplicatesWithoutExplicit.isEmpty()) {
+                throw new IllegalStateException(
+                        ("У мерчанта %s несколько методов одной категории без явного соответствия "
+                                + "(задайте explicitCategoryMethods в PlatformRegistry): %s").formatted(
+                                merchant, duplicatesWithoutExplicit));
             }
         }
         for (Map.Entry<RequestMethod, Map<Merchant, MerchantMethod>> entry : merchantMethods.entrySet()) {
@@ -49,7 +89,7 @@ public class RequestMethodService {
     public List<String> getMerchantMethods(Merchant merchant, List<RequestMethod> requestMethods) {
         List<String> methods = new ArrayList<>();
         for (RequestMethod requestMethod : requestMethods) {
-            methods.add(merchantMethods.get(requestMethod).get(merchant).name());
+            methods.add(getMerchantMethod(merchant, requestMethod));
         }
         return methods;
     }
