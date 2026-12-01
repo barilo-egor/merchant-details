@@ -52,8 +52,9 @@ public class ProviderAccountConfigService {
     public void init() {
         // Мерчанты, удалённые из enum (переименования), остаются строками в таблице:
         // @Enumerated(STRING) не смапит старое имя и чтение списка конфигов упадёт.
-        // Чистим такие строки до создания отсутствующих и до любых чтений.
-        int deleted = repository.deleteAllByMerchantNotIn(List.of(ProviderAccount.values()));
+        // Чистим такие строки (включая связи в join-таблицах без ON DELETE CASCADE)
+        // до создания отсутствующих и до любых чтений.
+        int deleted = deleteRemovedMerchantConfigs();
         if (deleted > 0) {
             log.warn("Удалены конфиги мерчантов, отсутствующих в enum: {}", deleted);
         }
@@ -63,6 +64,14 @@ public class ProviderAccountConfigService {
                 create(merchant);
             }
         }
+    }
+
+    private int deleteRemovedMerchantConfigs() {
+        List<ProviderAccount> accounts = List.of(ProviderAccount.values());
+        List<String> accountNames = accounts.stream().map(Enum::name).toList();
+        repository.deleteSuccessStatusLinksByMerchantNotIn(accountNames);
+        repository.deleteConfirmConfigLinksByMerchantNotIn(accountNames);
+        return repository.deleteAllByMerchantNotIn(accounts);
     }
 
     private void create(ProviderAccount merchant) {
@@ -247,7 +256,7 @@ public class ProviderAccountConfigService {
 
     @Transactional
     public void deleteAllByMerchantNotExist() {
-        repository.deleteAllByMerchantNotIn(List.of(ProviderAccount.values()));
+        deleteRemovedMerchantConfigs();
     }
 
     @Transactional

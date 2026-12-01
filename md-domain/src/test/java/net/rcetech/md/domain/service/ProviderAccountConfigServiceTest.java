@@ -666,4 +666,14 @@ class ProviderAccountConfigServiceTest {
         verify(merchantConfigRepository).save(configCaptor.capture());
         assertNull(configCaptor.getValue().getGroupChatId());
     }
+
+    @Test
+    void deleteAllByMerchantNotExistShouldClearJoinTablesBeforeDeletingConfigs() {
+        merchantConfigService.deleteAllByMerchantNotExist();
+
+        InOrder inOrder = inOrder(merchantConfigRepository);
+        inOrder.verify(merchantConfigRepository).deleteSuccessStatusLinksByMerchantNotIn(anyList());
+        inOrder.verify(merchantConfigRepository).deleteConfirmConfigLinksByMerchantNotIn(anyList());
+        inOrder.verify(merchantConfigRepository).deleteAllByMerchantNotIn(anyList());
+    }
 }
