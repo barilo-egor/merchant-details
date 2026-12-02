@@ -7,10 +7,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.meta.exception.BodyMappingException;
@@ -30,7 +30,7 @@ import java.util.function.Function;
 
 @Service
 @Slf4j
-public class ViatrumOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class ViatrumOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private static final String CREATE_ORDER_URI = "/api/v1/pay-in";
 
@@ -53,8 +53,8 @@ public class ViatrumOrderCreationService extends MerchantOrderCreationService<Re
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.VIATRUM;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.VIATRUM;
     }
 
     @Override

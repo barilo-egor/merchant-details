@@ -1,14 +1,14 @@
 package net.rcetech.md.app.util;
 
 import org.apache.commons.lang3.StringUtils;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tgb.cryptoexchange.commons.enums.CryptoCurrency;
 import tgb.cryptoexchange.commons.enums.DeliveryType;
 import net.rcetech.md.app.grpc.generated.AutoConfirmConfigDTOGrpc;
 import net.rcetech.md.app.grpc.generated.MerchantConfigRequestGrpc;
 import net.rcetech.md.meta.constants.AutoConfirmType;
 import net.rcetech.md.meta.dto.AutoConfirmConfigDTO;
-import net.rcetech.md.meta.dto.MerchantConfigFilter;
+import net.rcetech.md.meta.dto.ProviderAccountConfigFilter;
 
 public class GrpcMapUtils {
 
@@ -26,11 +26,11 @@ public class GrpcMapUtils {
         return builder.build();
     }
 
-    public static MerchantConfigFilter mapToMerchantConfigFilter(MerchantConfigRequestGrpc grpcRequest) {
-        return new MerchantConfigFilter(
+    public static ProviderAccountConfigFilter mapToMerchantConfigFilter(MerchantConfigRequestGrpc grpcRequest) {
+        return new ProviderAccountConfigFilter(
                 grpcRequest.getMerchantsList().isEmpty()
                         ? null
-                        : grpcRequest.getMerchantsList().stream().map(Merchant::valueOf).toList(),
+                        : grpcRequest.getMerchantsList().stream().map(ProviderAccount::valueOf).toList(),
                 grpcRequest.hasMerchantOrder() ? grpcRequest.getMerchantOrder().getValue() : null
         );
     }

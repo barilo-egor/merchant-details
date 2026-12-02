@@ -9,7 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.properties.PayLeePropertiesImpl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -64,6 +64,6 @@ class PayLeeCallbackDecryptServiceTest {
     @Test
     @DisplayName("Проверка возвращаемого мерчанта")
     void shouldReturnCorrectMerchant() {
-        assertEquals(Merchant.PAY_LEE, decryptService.getMerchant());
+        assertEquals(ProviderAccount.PAY_LEE, decryptService.getMerchant());
     }
 }

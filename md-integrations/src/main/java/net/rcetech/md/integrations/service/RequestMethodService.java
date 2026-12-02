@@ -2,12 +2,12 @@ package net.rcetech.md.integrations.service;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
-import tgb.cryptoexchange.commons.enums.Merchant;
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import net.rcetech.md.integrations.platform.PlatformRegistry;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
-import net.rcetech.md.meta.merchant.MerchantCatalog;
-import net.rcetech.md.meta.exception.MerchantMethodNotFoundException;
+import net.rcetech.md.meta.provider.ProviderAccountCatalog;
+import net.rcetech.md.meta.exception.ProviderMethodNotFoundException;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -21,9 +21,9 @@ import java.util.stream.Collectors;
 @Service
 public class RequestMethodService {
 
-    private final Map<RequestMethod, Map<Merchant, MerchantMethod>> merchantMethods = new EnumMap<>(RequestMethod.class);
+    private final Map<RequestMethod, Map<ProviderAccount, ProviderMethod>> merchantMethods = new EnumMap<>(RequestMethod.class);
 
-    private final Map<RequestMethod, Set<Merchant>> merchants = new EnumMap<>(RequestMethod.class);
+    private final Map<RequestMethod, Set<ProviderAccount>> merchants = new EnumMap<>(RequestMethod.class);
 
     private final PlatformRegistry platformRegistry;
 
@@ -33,18 +33,18 @@ public class RequestMethodService {
 
     @PostConstruct
     public void init() {
-        for (Merchant merchant : Merchant.values()) {
+        for (ProviderAccount merchant : ProviderAccount.values()) {
             Map<RequestMethod, String> explicit = platformRegistry.explicitCategoryMethods(merchant);
             Map<RequestMethod, List<String>> duplicatesWithoutExplicit = new EnumMap<>(RequestMethod.class);
             Set<RequestMethod> explicitFound = EnumSet.noneOf(RequestMethod.class);
-            for (MerchantMethod merchantMethod : platformRegistry.methods(merchant)) {
+            for (ProviderMethod merchantMethod : platformRegistry.methods(merchant)) {
                 Optional<RequestMethod> requestMethod = merchantMethod.getRequestMethod();
                 if (requestMethod.isEmpty()) {
                     continue;
                 }
                 RequestMethod category = requestMethod.get();
-                Map<Merchant, MerchantMethod> byMerchant = merchantMethods.computeIfAbsent(
-                        category, m -> new EnumMap<>(Merchant.class));
+                Map<ProviderAccount, ProviderMethod> byMerchant = merchantMethods.computeIfAbsent(
+                        category, m -> new EnumMap<>(ProviderAccount.class));
                 if (explicit.containsKey(category)) {
                     // Явное соответствие: для категории участвует только указанный метод,
                     // независимо от порядка объявления enum'а.
@@ -65,7 +65,7 @@ public class RequestMethodService {
                 throw new IllegalStateException(
                         ("Явные методы %s для мерчанта %s не найдены среди методов площадки %s "
                                 + "(проверьте explicitCategoryMethods в PlatformRegistry)").formatted(
-                                notFound, merchant, MerchantCatalog.of(merchant).platform()));
+                                notFound, merchant, ProviderAccountCatalog.of(merchant).platform()));
             }
             if (!duplicatesWithoutExplicit.isEmpty()) {
                 throw new IllegalStateException(
@@ -74,7 +74,7 @@ public class RequestMethodService {
                                 merchant, duplicatesWithoutExplicit));
             }
         }
-        for (Map.Entry<RequestMethod, Map<Merchant, MerchantMethod>> entry : merchantMethods.entrySet()) {
+        for (Map.Entry<RequestMethod, Map<ProviderAccount, ProviderMethod>> entry : merchantMethods.entrySet()) {
             merchants.put(entry.getKey(), entry.getValue().keySet());
         }
     }
@@ -84,9 +84,9 @@ public class RequestMethodService {
      *
      * @param merchant       мерчант, методы которого необходимо получить
      * @param requestMethods запрашиваемые категории
-     * @return список названий({@link MerchantMethod#name()}) методов мерчантов
+     * @return список названий({@link ProviderMethod#name()}) методов мерчантов
      */
-    public List<String> getMerchantMethods(Merchant merchant, List<RequestMethod> requestMethods) {
+    public List<String> getMerchantMethods(ProviderAccount merchant, List<RequestMethod> requestMethods) {
         List<String> methods = new ArrayList<>();
         for (RequestMethod requestMethod : requestMethods) {
             methods.add(getMerchantMethod(merchant, requestMethod));
@@ -99,14 +99,14 @@ public class RequestMethodService {
      *
      * @param merchant      мерчант, метод которого необходимо получить
      * @param requestMethod запрашиваемая категория
-     * @return название({@link MerchantMethod#name()}) метода мерчанта
-     * @throws MerchantMethodNotFoundException если метод для мерчанта не найден
+     * @return название({@link ProviderMethod#name()}) метода мерчанта
+     * @throws ProviderMethodNotFoundException если метод для мерчанта не найден
      */
-    public String getMerchantMethod(Merchant merchant, RequestMethod requestMethod) {
+    public String getMerchantMethod(ProviderAccount merchant, RequestMethod requestMethod) {
         return Optional.ofNullable(merchantMethods.get(requestMethod))
                 .map(methods -> methods.get(merchant))
-                .map(MerchantMethod::name)
-                .orElseThrow(() -> new MerchantMethodNotFoundException(
+                .map(ProviderMethod::name)
+                .orElseThrow(() -> new ProviderMethodNotFoundException(
                         "Method not found for merchant " + merchant + " and category " + requestMethod
                 ));
     }
@@ -117,7 +117,7 @@ public class RequestMethodService {
      * @param requestMethods запрашиваемые категории
      * @return множество мерчантов
      */
-    public Set<Merchant> getMerchants(List<RequestMethod> requestMethods) {
+    public Set<ProviderAccount> getMerchants(List<RequestMethod> requestMethods) {
         return requestMethods.stream()
                 .flatMap(method -> merchants.get(method).stream())
                 .collect(Collectors.toSet());

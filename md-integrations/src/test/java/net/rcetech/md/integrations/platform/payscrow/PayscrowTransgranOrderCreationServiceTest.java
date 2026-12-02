@@ -12,7 +12,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -114,13 +114,13 @@ class PayscrowTransgranOrderCreationServiceTest {
         assertAll(
                 () -> assertEquals(orderId, actual.getMerchantOrderId()),
                 () -> assertEquals(formUrl, actual.getDetails()),
-                () -> assertEquals(Merchant.PAYSCROW_TRANSGRAN, actual.getMerchant()),
+                () -> assertEquals(ProviderAccount.PAYSCROW_TRANSGRAN, actual.getMerchant()),
                 () -> assertEquals(amount.intValue(), actual.getAmount())
         );
     }
 
     @Test
     void getMerchantShouldReturnPayscrowLow() {
-        assertEquals(Merchant.PAYSCROW_TRANSGRAN, service.getMerchant());
+        assertEquals(ProviderAccount.PAYSCROW_TRANSGRAN, service.getMerchant());
     }
 }

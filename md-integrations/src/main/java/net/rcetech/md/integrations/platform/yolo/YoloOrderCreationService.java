@@ -6,11 +6,11 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
 import net.rcetech.md.integrations.properties.YoloProperties;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.core.JacksonException;
 
 import java.net.URI;
@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class YoloOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class YoloOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     protected final YoloProperties yoloProperties;
 
@@ -31,9 +31,9 @@ public class YoloOrderCreationService extends MerchantOrderCreationService<Respo
 
     protected final JwtData jwtData = new JwtData();
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
-    public YoloOrderCreationService(Merchant merchant, RestClient restClient,
+    public YoloOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                     YoloProperties yoloProperties, CallbackConfig callbackConfig) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -42,7 +42,7 @@ public class YoloOrderCreationService extends MerchantOrderCreationService<Respo
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

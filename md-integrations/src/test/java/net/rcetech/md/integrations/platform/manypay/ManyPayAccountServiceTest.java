@@ -12,7 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -29,8 +29,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов manypay без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт manypay попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт manypay попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class ManyPayAccountServiceTest {
@@ -46,30 +46,30 @@ class ManyPayAccountServiceTest {
 
     static final String[] ACCOUNTS = {"MANY_PAY", "MANY_PAY_HIGH_CHECK", "MANY_PAY_LOW_CHECK"};
 
-    static Stream<Merchant> accounts() {
-        return Stream.of(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Stream.of(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
-    private ManyPayOrderCreationService service(Merchant merchant) {
+    private ManyPayOrderCreationService service(ProviderAccount merchant) {
         return new ManyPayOrderCreationService(merchant, restClient, manyPayProperties, callbackConfig);
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"MANY_PAY", "MANY_PAY_HIGH_CHECK", "MANY_PAY_LOW_CHECK"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"MANY_PAY", "MANY_PAY_HIGH_CHECK", "MANY_PAY_LOW_CHECK"})
-    void uriBuilderShouldAddPath(Merchant merchant) {
+    void uriBuilderShouldAddPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/api/merchant/order", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @MethodSource("merchantWithTokenArgs")
     @ParameterizedTest
-    void headersShouldAddRequiredHeaders(Merchant merchant, String token) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String token) {
         when(manyPayProperties.token()).thenReturn(token);
         HttpHeaders headers = new HttpHeaders();
         service(merchant).headers(null, null).accept(headers);
@@ -81,7 +81,7 @@ class ManyPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"MANY_PAY", "MANY_PAY_HIGH_CHECK", "MANY_PAY_LOW_CHECK"})
-    void shouldMapDetailsRequestToRequestBody(Merchant merchant) {
+    void shouldMapDetailsRequestToRequestBody(ProviderAccount merchant) {
         OrderCreationRequest request = mock(OrderCreationRequest.class);
         when(request.getAmount()).thenReturn(150);
         when(request.getMethod()).thenReturn("CARD");
@@ -94,7 +94,7 @@ class ManyPayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"MANY_PAY", "MANY_PAY_HIGH_CHECK", "MANY_PAY_LOW_CHECK"})
-    void shouldMapResponseToDetailsResponse(Merchant merchant) {
+    void shouldMapResponseToDetailsResponse(ProviderAccount merchant) {
         Response response = new Response();
         Response.Data data = new Response.Data();
         Response.Requisites requisites = new Response.Requisites();

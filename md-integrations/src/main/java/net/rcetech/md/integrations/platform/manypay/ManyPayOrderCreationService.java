@@ -8,10 +8,10 @@ import org.springframework.web.client.RestClient;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.ManyPayProperties;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.net.URI;
 import java.util.Optional;
@@ -19,15 +19,15 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class ManyPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class ManyPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     protected final ManyPayProperties manyPayProperties;
 
     protected final CallbackConfig callbackConfig;
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
-    public ManyPayOrderCreationService(Merchant merchant, RestClient restClient,
+    public ManyPayOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                        ManyPayProperties manyPayProperties, CallbackConfig callbackConfig) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -36,7 +36,7 @@ public class ManyPayOrderCreationService extends MerchantOrderCreationService<Re
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

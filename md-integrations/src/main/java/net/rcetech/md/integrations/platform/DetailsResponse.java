@@ -3,7 +3,7 @@ package net.rcetech.md.integrations.platform;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Objects;
 
@@ -12,7 +12,7 @@ public class DetailsResponse {
 
     private String requestId;
 
-    private Merchant merchant;
+    private ProviderAccount merchant;
 
     @JsonIgnore
     private String details;

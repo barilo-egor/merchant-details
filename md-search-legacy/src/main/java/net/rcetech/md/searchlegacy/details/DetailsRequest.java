@@ -4,7 +4,7 @@ package net.rcetech.md.searchlegacy.details;
  * Общий контракт для запросов на получение реквизитов из различных источников системы.
  * <p>
  * Служит полиморфным представлением запроса для компонентов, которым не важна специфика
- * конкретного источника (например, для {@link net.rcetech.md.searchlegacy.kafka.MerchantDetailsReceiveEventProducer},
+ * конкретного источника (например, для {@link net.rcetech.md.searchlegacy.kafka.ProviderDetailsReceiveEventProducer},
  * отправляющего событие об успешной выдаче реквизитов).
  * </p>
  * <p>

@@ -7,7 +7,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import net.rcetech.md.searchlegacy.details.BotDetailsRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.searchlegacy.service.MerchantDetailsService;
+import net.rcetech.md.searchlegacy.service.ProviderDetailsService;
 
 import java.util.Map;
 import java.util.Optional;
@@ -17,7 +17,7 @@ import java.util.concurrent.Future;
 @Slf4j
 public class DetailsRequestProcessorService {
 
-    private final MerchantDetailsService merchantDetailsService;
+    private final ProviderDetailsService merchantDetailsService;
 
     private final KafkaTemplate<String, DetailsResponse> detailsResponseKafkaTemplate;
 
@@ -27,7 +27,7 @@ public class DetailsRequestProcessorService {
 
     private final Map<Long, Future<Void>> activeSearchMap;
 
-    public DetailsRequestProcessorService(MerchantDetailsService merchantDetailsService,
+    public DetailsRequestProcessorService(ProviderDetailsService merchantDetailsService,
                                           KafkaTemplate<String, DetailsResponse> detailsResponseKafkaTemplate,
                                           @Value("${kafka.topic.merchant-details.response}") String detailsResponseFoundTopic,
                                           ThreadPoolTaskExecutor detailsRequestSearchExecutorBot,

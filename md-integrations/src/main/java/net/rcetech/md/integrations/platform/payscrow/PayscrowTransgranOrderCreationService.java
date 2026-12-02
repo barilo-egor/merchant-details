@@ -7,9 +7,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.PayscrowProperties;
 import net.rcetech.md.integrations.properties.PayscrowTransgranProperties;
@@ -22,7 +22,7 @@ import java.util.function.Function;
 
 @Service
 @Slf4j
-public class PayscrowTransgranOrderCreationService extends MerchantOrderCreationService<ResponseTransgran, CallbackTransgran> {
+public class PayscrowTransgranOrderCreationService extends ProviderOrderCreationService<ResponseTransgran, CallbackTransgran> {
 
     protected final String baseUrl;
     private final PayscrowProperties payscrowProperties;
@@ -75,8 +75,8 @@ public class PayscrowTransgranOrderCreationService extends MerchantOrderCreation
 
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.PAYSCROW_TRANSGRAN;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.PAYSCROW_TRANSGRAN;
     }
 
 }

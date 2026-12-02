@@ -5,7 +5,7 @@ import com.macasaet.fernet.StringValidator;
 import com.macasaet.fernet.Token;
 import com.macasaet.fernet.Validator;
 import org.springframework.stereotype.Service;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CallbackDecryptService;
 import net.rcetech.md.integrations.properties.PayLeePropertiesImpl;
 
@@ -22,8 +22,8 @@ public class PayLeeCallbackDecryptService implements CallbackDecryptService {
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.PAY_LEE;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.PAY_LEE;
     }
 
     @SuppressWarnings("java:S1604")

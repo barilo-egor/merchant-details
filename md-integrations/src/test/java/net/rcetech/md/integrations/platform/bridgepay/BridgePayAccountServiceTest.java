@@ -16,7 +16,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -45,8 +45,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов bridgepay без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт bridgepay попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт bridgepay попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class BridgePayAccountServiceTest {
@@ -68,20 +68,20 @@ class BridgePayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ALFA_TEAM", "ALFA_TEAM_QR", "ALFA_TEAM_WT", "DEORA", "DEORA_LOW_CHECK", "DEORA_PDF", "DEORA_SIM", "EXTASY_PAY", "EXTASY_PAY_PDF", "EXTASY_PAY_QR_NSPK", "EXTASY_PAY_QR_VIET", "ROSTRAST", "SOUZ", "SOUZ_PDF", "SOUZ_SBP_QR", "SOUZ_SIM", "STORM_TRADE", "STORM_TRADE_13"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ALFA_TEAM", "ALFA_TEAM_QR", "ALFA_TEAM_WT", "DEORA", "DEORA_LOW_CHECK", "DEORA_PDF", "DEORA_SIM", "EXTASY_PAY", "EXTASY_PAY_PDF", "EXTASY_PAY_QR_NSPK", "EXTASY_PAY_QR_VIET", "ROSTRAST", "SOUZ", "SOUZ_PDF", "SOUZ_SBP_QR", "SOUZ_SIM", "STORM_TRADE", "STORM_TRADE_13"})
-    void uriBuilderShouldSetPath(Merchant merchant) {
+    void uriBuilderShouldSetPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/api/merchant/invoices", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @ParameterizedTest
     @MethodSource("merchantWithHeaderArgs")
-    void headersShouldSetRequiredHeaders(Merchant merchant, String url, String secret, String key, String sign)
+    void headersShouldSetRequiredHeaders(ProviderAccount merchant, String url, String secret, String key, String sign)
             throws NoSuchAlgorithmException, InvalidKeyException {
         when(properties.url()).thenReturn(url);
         when(properties.key()).thenReturn(key);
@@ -105,7 +105,7 @@ class BridgePayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ALFA_TEAM", "ALFA_TEAM_QR", "ALFA_TEAM_WT", "DEORA", "DEORA_LOW_CHECK", "DEORA_PDF", "DEORA_SIM", "EXTASY_PAY", "EXTASY_PAY_PDF", "EXTASY_PAY_QR_NSPK", "EXTASY_PAY_QR_VIET", "ROSTRAST", "SOUZ", "SOUZ_PDF", "SOUZ_SBP_QR", "SOUZ_SIM", "STORM_TRADE", "STORM_TRADE_13"})
-    void headersShouldThrowSignatureCreationException(Merchant merchant) throws NoSuchAlgorithmException, InvalidKeyException {
+    void headersShouldThrowSignatureCreationException(ProviderAccount merchant) throws NoSuchAlgorithmException, InvalidKeyException {
         OrderCreationRequest request = Mockito.mock(OrderCreationRequest.class);
         when(request.getMethod()).thenReturn(Method.TO_CARD.name());
         when(properties.url()).thenReturn("");
@@ -118,7 +118,7 @@ class BridgePayAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithBodyArgs")
-    void bodyShouldBuildRequestObject(Merchant merchant, Integer amount, String method, String gatewayUrl,
+    void bodyShouldBuildRequestObject(ProviderAccount merchant, Integer amount, String method, String gatewayUrl,
                                       String token, String secret) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
@@ -143,7 +143,7 @@ class BridgePayAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithResponseArgs")
-    void buildResponseShouldReturnMappedRequisiteDTO(Merchant merchant, String id, Bank bank, String requisite) {
+    void buildResponseShouldReturnMappedRequisiteDTO(ProviderAccount merchant, String id, Bank bank, String requisite) {
         Response response = new Response();
         DealDTO dealDTO = new DealDTO();
         dealDTO.setPaymentMethod(bank.getDisplayName());
@@ -166,7 +166,7 @@ class BridgePayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ALFA_TEAM", "ALFA_TEAM_QR", "ALFA_TEAM_WT", "DEORA", "DEORA_LOW_CHECK", "DEORA_PDF", "DEORA_SIM", "EXTASY_PAY", "EXTASY_PAY_PDF", "EXTASY_PAY_QR_NSPK", "EXTASY_PAY_QR_VIET", "ROSTRAST", "SOUZ", "SOUZ_PDF", "SOUZ_SBP_QR", "SOUZ_SIM", "STORM_TRADE", "STORM_TRADE_13"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfInvoiceAmountMessage(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfInvoiceAmountMessage(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         BridgePayOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -187,7 +187,7 @@ class BridgePayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ALFA_TEAM", "ALFA_TEAM_QR", "ALFA_TEAM_WT", "DEORA", "DEORA_LOW_CHECK", "DEORA_PDF", "DEORA_SIM", "EXTASY_PAY", "EXTASY_PAY_PDF", "EXTASY_PAY_QR_NSPK", "EXTASY_PAY_QR_VIET", "ROSTRAST", "SOUZ", "SOUZ_PDF", "SOUZ_SBP_QR", "SOUZ_SIM", "STORM_TRADE", "STORM_TRADE_13"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotInvoiceAmountError(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotInvoiceAmountError(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         BridgePayOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -208,7 +208,7 @@ class BridgePayAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"ALFA_TEAM", "ALFA_TEAM_QR", "ALFA_TEAM_WT", "DEORA", "DEORA_LOW_CHECK", "DEORA_PDF", "DEORA_SIM", "EXTASY_PAY", "EXTASY_PAY_PDF", "EXTASY_PAY_QR_NSPK", "EXTASY_PAY_QR_VIET", "ROSTRAST", "SOUZ", "SOUZ_PDF", "SOUZ_SBP_QR", "SOUZ_SIM", "STORM_TRADE", "STORM_TRADE_13"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoMessage(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNoMessage(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         BridgePayOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -228,7 +228,7 @@ class BridgePayAccountServiceTest {
     @ParameterizedTest
     void isNoDetailsExceptionPredicateShouldReturnFalseIfResponseSizeNot1(int size) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
-        BridgePayOrderCreationService service = service(Merchant.DEORA);
+        BridgePayOrderCreationService service = service(ProviderAccount.DEORA);
         service.setObjectMapper(objectMapper);
         JsonNode response = Mockito.mock(JsonNode.class);
         when(objectMapper.readTree(anyString())).thenReturn(response);
@@ -242,8 +242,8 @@ class BridgePayAccountServiceTest {
 
     static final String[] ACCOUNTS = {"ALFA_TEAM", "ALFA_TEAM_QR", "ALFA_TEAM_WT", "DEORA", "DEORA_LOW_CHECK", "DEORA_PDF", "DEORA_SIM", "EXTASY_PAY", "EXTASY_PAY_PDF", "EXTASY_PAY_QR_NSPK", "EXTASY_PAY_QR_VIET", "ROSTRAST", "SOUZ", "SOUZ_PDF", "SOUZ_SBP_QR", "SOUZ_SIM", "STORM_TRADE", "STORM_TRADE_13"};
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(ACCOUNTS).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(ACCOUNTS).map(ProviderAccount::valueOf);
     }
 
     static Stream<Arguments> merchantWithHeaderArgs() {
@@ -265,7 +265,7 @@ class BridgePayAccountServiceTest {
                 Arguments.of(m, "070329a9-4f1b-4c83-a8f7-68a385bc23f3", Bank.RNCB, "8888666644442222")));
     }
 
-    private BridgePayOrderCreationService service(Merchant merchant) {
+    private BridgePayOrderCreationService service(ProviderAccount merchant) {
         return new BridgePayOrderCreationService(merchant, restClient, properties,
                 signatureService, callbackConfig, sleepingService);
     }

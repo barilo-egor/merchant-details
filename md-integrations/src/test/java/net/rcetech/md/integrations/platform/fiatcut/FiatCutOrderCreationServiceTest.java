@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -37,7 +37,7 @@ class FiatCutOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnFiatCut() {
-        assertEquals(Merchant.FIAT_CUT, fiatCutOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.FIAT_CUT, fiatCutOrderCreationService.getMerchant());
     }
 
     @Test
@@ -107,7 +107,7 @@ class FiatCutOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse actual = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.FIAT_CUT, actual.getMerchant()),
+                () -> assertEquals(ProviderAccount.FIAT_CUT, actual.getMerchant()),
                 () -> assertEquals(id, actual.getMerchantOrderId()),
                 () -> assertEquals(status.name(), actual.getMerchantOrderStatus()),
                 () -> assertEquals(requisiteString, actual.getDetails()),

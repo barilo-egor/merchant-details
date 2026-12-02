@@ -7,7 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.meta.exception.CryptoException;
 
@@ -56,6 +56,6 @@ class YoloCallbackDecryptServiceTest {
     @Test
     @DisplayName("Проверка возвращаемого мерчанта")
     void shouldReturnCorrectMerchant() {
-        assertEquals(Merchant.YOLO, decryptService.getMerchant());
+        assertEquals(ProviderAccount.YOLO, decryptService.getMerchant());
     }
 }

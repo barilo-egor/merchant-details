@@ -2,11 +2,11 @@ package net.rcetech.md.integrations.platform.lotrien;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @AllArgsConstructor
 @Getter
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     CREATED("Создана"),
     PENDING("В ожидании"),
     IN_PROGRESS("В процессе"),

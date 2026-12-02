@@ -34,19 +34,19 @@ public class SearchLegacyConfig {
 
     @Bean
     @Profile("!kafka-disabled")
-    public ProducerFactory<String, MerchantDetailsReceiveEvent> merchantHistoryProducerFactory(KafkaProperties kafkaProperties) {
+    public ProducerFactory<String, ProviderDetailsReceiveEvent> merchantHistoryProducerFactory(KafkaProperties kafkaProperties) {
         Map<String, Object> configProps = new HashMap<>();
         configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaProperties.getBootstrapServers());
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, MerchantDetailsReceiveEventSerializer.class);
+        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ProviderDetailsReceiveEventSerializer.class);
         return new DefaultKafkaProducerFactory<>(configProps);
     }
 
     @Bean
     @Profile("!kafka-disabled")
-    public KafkaTemplate<String, MerchantDetailsReceiveEvent> kafkaTemplate(MerchantDetailsReceiveProducerListener merchantDetailsReceiveProducerListener,
+    public KafkaTemplate<String, ProviderDetailsReceiveEvent> kafkaTemplate(ProviderDetailsReceiveProducerListener merchantDetailsReceiveProducerListener,
                                                                             KafkaProperties kafkaProperties) {
-        KafkaTemplate<String, MerchantDetailsReceiveEvent> kafkaTemplate = new KafkaTemplate<>(merchantHistoryProducerFactory(kafkaProperties));
+        KafkaTemplate<String, ProviderDetailsReceiveEvent> kafkaTemplate = new KafkaTemplate<>(merchantHistoryProducerFactory(kafkaProperties));
         kafkaTemplate.setProducerListener(merchantDetailsReceiveProducerListener);
         return kafkaTemplate;
     }

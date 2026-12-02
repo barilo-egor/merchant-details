@@ -7,10 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpClientErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.integrations.properties.HoneyMoneyProperties;
@@ -28,7 +28,7 @@ import java.util.function.Predicate;
 
 @Service
 @Slf4j
-public class HoneyMoneyOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class HoneyMoneyOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private final HoneyMoneyProperties honeyMoneyProperties;
 
@@ -46,8 +46,8 @@ public class HoneyMoneyOrderCreationService extends MerchantOrderCreationService
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.HONEY_MONEY;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.HONEY_MONEY;
     }
 
     @Override

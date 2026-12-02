@@ -3,11 +3,11 @@ package net.rcetech.md.integrations.platform.settlex;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @AllArgsConstructor
 @Getter
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     CREATED("Транзакция создана и ожидает обработки"),
     IN_PROGRESS("Транзакция в процессе обработки трейдером"),
     READY("Транзакция готова к завершению"),

@@ -12,7 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.JsonMappers;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
@@ -115,7 +115,7 @@ class PrismaPayOrderCreationServiceTest {
         assertThat(detailsResponse.getMerchantOrderId()).isEqualTo("123");
         assertThat(detailsResponse.getBank()).isEqualTo("Sberbank");
         assertThat(detailsResponse.getDetails()).isEqualTo("4276xxx");
-        assertThat(detailsResponse.getMerchant()).isEqualTo(Merchant.PRISMA_PAY);
+        assertThat(detailsResponse.getMerchant()).isEqualTo(ProviderAccount.PRISMA_PAY);
         assertThat(detailsResponse.getMerchantOrderStatus()).isEqualTo("PENDING");
     }
 
@@ -134,7 +134,7 @@ class PrismaPayOrderCreationServiceTest {
         String fileName = "receipt.pdf";
         String stubbedLink = "http://localhost:8080/receipts/prisma/receipt.pdf";
 
-        when(receiptService.saveReceipt(fileContent, fileName, StringUtils.lowerCase(Merchant.PRISMA_PAY.name()))).thenReturn(stubbedLink);
+        when(receiptService.saveReceipt(fileContent, fileName, StringUtils.lowerCase(ProviderAccount.PRISMA_PAY.name()))).thenReturn(stubbedLink);
         service.sendReceipt(orderId, fileContent, fileName);
 
         String expectedJson = "{\"link\":\"" + stubbedLink + "\"}";
@@ -145,12 +145,12 @@ class PrismaPayOrderCreationServiceTest {
                 any(),
                 eq(expectedJson)
         );
-        verify(receiptService).saveReceipt(fileContent, fileName, StringUtils.lowerCase(Merchant.PRISMA_PAY.name()));
+        verify(receiptService).saveReceipt(fileContent, fileName, StringUtils.lowerCase(ProviderAccount.PRISMA_PAY.name()));
     }
 
     @Test
     void getMerchantShouldReturnPrismaPay() {
-        assertEquals(Merchant.PRISMA_PAY, service.getMerchant());
+        assertEquals(ProviderAccount.PRISMA_PAY, service.getMerchant());
     }
 
     @Test

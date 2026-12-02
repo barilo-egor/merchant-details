@@ -16,7 +16,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -53,7 +53,7 @@ class BitBolideDeepLinkOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnBitBolideDeepLink() {
-        assertEquals(Merchant.BIT_BOLIDE_DEEP_LINK, bitBolideDeepLinkOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.BIT_BOLIDE_DEEP_LINK, bitBolideDeepLinkOrderCreationService.getMerchant());
     }
 
     @EnumSource(Method.class)
@@ -112,7 +112,7 @@ class BitBolideDeepLinkOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse detailsResponse = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.BIT_BOLIDE_DEEP_LINK, detailsResponse.getMerchant()),
+                () -> assertEquals(ProviderAccount.BIT_BOLIDE_DEEP_LINK, detailsResponse.getMerchant()),
                 () -> assertEquals(id.toString(), detailsResponse.getMerchantOrderId()),
                 () -> assertEquals(paymentLink, detailsResponse.getQr()),
                 () -> assertEquals(Status.PROCESS.name(), detailsResponse.getMerchantOrderStatus())
@@ -133,7 +133,7 @@ class BitBolideDeepLinkOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse detailsResponse = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.BIT_BOLIDE_DEEP_LINK, detailsResponse.getMerchant()),
+                () -> assertEquals(ProviderAccount.BIT_BOLIDE_DEEP_LINK, detailsResponse.getMerchant()),
                 () -> assertEquals("1", detailsResponse.getMerchantOrderId()),
                 () -> assertEquals(qrLink, detailsResponse.getQr()),
                 () -> assertEquals(Status.PROCESS.name(), detailsResponse.getMerchantOrderStatus())

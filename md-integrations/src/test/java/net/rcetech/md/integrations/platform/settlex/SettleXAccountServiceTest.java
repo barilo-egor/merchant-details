@@ -14,7 +14,7 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -39,8 +39,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов settlex без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт settlex попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт settlex попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class SettleXAccountServiceTest {
@@ -53,20 +53,20 @@ class SettleXAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"SETTLE_X", "SETTLE_X_15"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertEquals(merchant, service(merchant).getMerchant());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"SETTLE_X", "SETTLE_X_15"})
-    void uriBuilderShouldAddPath(Merchant merchant) {
+    void uriBuilderShouldAddPath(ProviderAccount merchant) {
         UriBuilder uriBuilder = UriComponentsBuilder.newInstance();
         assertEquals("/api/merchant/transactions/in", service(merchant).uriBuilder(null).apply(uriBuilder).getPath());
     }
 
     @ParameterizedTest
     @MethodSource("merchantWithKeyArgs")
-    void headersShouldAddRequiredHeaders(Merchant merchant, String key) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant, String key) {
         when(settleXProperties.key()).thenReturn(key);
         HttpHeaders headers = new HttpHeaders();
         service(merchant).headers(null, null).accept(headers);
@@ -78,7 +78,7 @@ class SettleXAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithBodyArgs")
-    void bodyShouldBuildRequestObject(Merchant merchant, Integer amount, Method method, String gatewayUrl,
+    void bodyShouldBuildRequestObject(ProviderAccount merchant, Integer amount, Method method, String gatewayUrl,
                                       String secret, String sbpId, String c2cId) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         detailsRequest.setAmount(amount);
@@ -109,7 +109,7 @@ class SettleXAccountServiceTest {
 
     @ParameterizedTest
     @MethodSource("merchantWithResponseArgs")
-    void buildResponseShouldBuildResponseObject(Merchant merchant, String bankName, String cardName, String id,
+    void buildResponseShouldBuildResponseObject(ProviderAccount merchant, String bankName, String cardName, String id,
                                                 String orderId, Status status) {
         Response response = new Response();
         response.setId(id);
@@ -134,7 +134,7 @@ class SettleXAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"SETTLE_X", "SETTLE_X_15"})
-    void isNoDetailsExceptionPredicateShouldReturnTrueIfNoRequisiteError(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnTrueIfNoRequisiteError(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         SettleXOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -151,7 +151,7 @@ class SettleXAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"SETTLE_X", "SETTLE_X_15"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotNoRequisiteError(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfNotNoRequisiteError(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         SettleXOrderCreationService service = service(merchant);
@@ -169,7 +169,7 @@ class SettleXAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"SETTLE_X", "SETTLE_X_15"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoError(Merchant merchant) throws JacksonException {
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfHasNoError(ProviderAccount merchant) throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         SettleXOrderCreationService service = service(merchant);
         service.setObjectMapper(objectMapper);
@@ -183,7 +183,7 @@ class SettleXAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"SETTLE_X", "SETTLE_X_15"})
-    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(Merchant merchant)
+    void isNoDetailsExceptionPredicateShouldReturnFalseIfJsonProcessingExceptionWasThrown(ProviderAccount merchant)
             throws JacksonException {
         ObjectMapper objectMapper = Mockito.mock(ObjectMapper.class);
         when(objectMapper.readTree(anyString())).thenThrow(JacksonException.class);
@@ -196,15 +196,15 @@ class SettleXAccountServiceTest {
 
     @Test
     void isNoDetailsExceptionPredicateShouldReturnFalseIfNotConflictException() {
-        SettleXOrderCreationService service = service(Merchant.SETTLE_X);
+        SettleXOrderCreationService service = service(ProviderAccount.SETTLE_X);
         assertFalse(service.isNoDetailsExceptionPredicate().test(Mockito.mock(HttpClientErrorException.BadRequest.class)));
         assertFalse(service.isNoDetailsExceptionPredicate()
                 .test(Mockito.mock(HttpServerErrorException.InternalServerError.class)));
         assertFalse(service.isNoDetailsExceptionPredicate().test(Mockito.mock(RuntimeException.class)));
     }
 
-    static Stream<Merchant> accounts() {
-        return Arrays.stream(new String[]{"SETTLE_X", "SETTLE_X_15"}).map(Merchant::valueOf);
+    static Stream<ProviderAccount> accounts() {
+        return Arrays.stream(new String[]{"SETTLE_X", "SETTLE_X_15"}).map(ProviderAccount::valueOf);
     }
 
     static Stream<Arguments> merchantWithKeyArgs() {
@@ -232,7 +232,7 @@ class SettleXAccountServiceTest {
         ));
     }
 
-    private SettleXOrderCreationService service(Merchant merchant) {
+    private SettleXOrderCreationService service(ProviderAccount merchant) {
         return new SettleXOrderCreationService(merchant,
                 Mockito.mock(org.springframework.web.client.RestClient.class), settleXProperties, callbackConfig);
     }

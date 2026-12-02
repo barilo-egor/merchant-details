@@ -14,7 +14,7 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -47,7 +47,7 @@ class BitZoneOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnBitZoneMerchant() {
-        assertEquals(Merchant.BIT_ZONE, bitZoneOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.BIT_ZONE, bitZoneOrderCreationService.getMerchant());
     }
 
     @Test
@@ -109,7 +109,7 @@ class BitZoneOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse actual = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.BIT_ZONE, actual.getMerchant()),
+                () -> assertEquals(ProviderAccount.BIT_ZONE, actual.getMerchant()),
                 () -> assertEquals(id, actual.getMerchantOrderId()),
                 () -> assertEquals(status.name(), actual.getMerchantOrderStatus()),
                 () -> assertEquals(requisiteString, actual.getDetails()),

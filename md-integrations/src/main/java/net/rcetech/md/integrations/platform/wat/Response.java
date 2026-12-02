@@ -2,13 +2,13 @@ package net.rcetech.md.integrations.platform.wat;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import net.rcetech.md.integrations.platform.MerchantDetailsResponse;
+import net.rcetech.md.integrations.platform.ProviderDetailsResponse;
 import net.rcetech.md.integrations.platform.ValidationResult;
 
 import java.util.Objects;
 
 @Data
-public class Response implements MerchantDetailsResponse {
+public class Response implements ProviderDetailsResponse {
 
     private boolean success;
 

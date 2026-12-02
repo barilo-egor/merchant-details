@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.properties.PrimeWalletProperties;
 
 @Service
@@ -14,7 +14,7 @@ public class PrimeWalletOrderCreationService extends PayBoxOrderCreationService 
 
     protected PrimeWalletOrderCreationService(@Qualifier("primeWalletRestClient") RestClient restClient,
                                               PrimeWalletProperties primeWalletProperties) {
-        super(Merchant.PRIME_WALLET, restClient, primeWalletProperties);
+        super(ProviderAccount.PRIME_WALLET, restClient, primeWalletProperties);
         this.primeWalletProperties = primeWalletProperties;
     }
 
@@ -25,8 +25,8 @@ public class PrimeWalletOrderCreationService extends PayBoxOrderCreationService 
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.PRIME_WALLET;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.PRIME_WALLET;
     }
 
 }

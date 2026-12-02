@@ -1,6 +1,6 @@
 package net.rcetech.md.app.detailsapi;
 
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.app.grpc.generated.DetailsRequestGrpc;
 import net.rcetech.md.app.grpc.generated.DetailsResponseGrpc;
 
@@ -48,7 +48,7 @@ public final class ProcessingContract {
      */
     public static void assertSatisfies(DetailsResponseGrpc response, List<String> requestedMethods) {
         assertAll(
-                () -> assertDoesNotThrow(() -> Merchant.valueOf(response.getMerchant())),
+                () -> assertDoesNotThrow(() -> ProviderAccount.valueOf(response.getMerchant())),
                 () -> assertFalse(response.getOrderId().isBlank()),
                 () -> assertTrue(response.hasDetails()),
                 () -> assertTrue(PROCESSING_METHODS.contains(response.getDetails().getRequestMethod())),

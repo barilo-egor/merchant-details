@@ -1,15 +1,14 @@
 package net.rcetech.md.integrations.platform;
 
-import net.rcetech.md.meta.enums.FiatCurrency;
-import net.rcetech.md.meta.merchant.MerchantCatalog;
-import net.rcetech.md.meta.merchant.MerchantSpec;
-import net.rcetech.md.meta.merchant.Platform;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import net.rcetech.md.meta.provider.CurrencyPolicy;
+import net.rcetech.md.meta.provider.ProviderAccountCatalog;
+import net.rcetech.md.meta.provider.ProviderAccountSpec;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 /**
- * Соответствие «площадка → значение валюты в запросе» (код, регистр, числовой id).
- * Валюта берётся из справочника мерчантов; валюты, которой у площадки нет,
- * — ошибка создания ордера, а не тихая подмена на рубль.
+ * Проводное значение валюты в запросе к платформе (код, числовой id или проверка неявной поддержки).
+ * Правила и список поддержанных валют берутся из {@link CurrencyPolicy} на {@code Platform},
+ * а валюта кабинета — из {@link ProviderAccountCatalog}.
  */
 public final class PlatformCurrencies {
 
@@ -17,40 +16,41 @@ public final class PlatformCurrencies {
     }
 
     /**
-     * Код валюты в проводном формате площадки: "RUB" (верхний регистр) или "rub" (нижний).
+     * Код валюты в проводном формате платформы (например, "RUB" или "rub").
      */
-    public static String code(Merchant merchant) {
-        MerchantSpec spec = MerchantCatalog.of(merchant);
-        if (spec.currency() != FiatCurrency.RUB) {
-            throw new UnsupportedCurrencyException(merchant, spec.platform(), spec.currency());
+    public static String code(ProviderAccount account) {
+        ProviderAccountSpec spec = ProviderAccountCatalog.of(account);
+        if (spec.platform().currencyPolicy() instanceof CurrencyPolicy.Code codePolicy) {
+            String code = codePolicy.codeOf(spec.currency());
+            if (code != null) {
+                return code;
+            }
         }
-        return switch (spec.platform()) {
-            case ASGARD, BRIDGEPAY, CASHOUT, CROCOPAY, EVOPAY, GAMBIT, HONEYMONEY, LOTRIEN, PAYBOX,
-                 PAYSYNC, PRISMAPAY, RSPAY, SMACKPAY -> "RUB";
-            case FIATCUT, LEVELPAY -> "rub";
-            default -> throw new UnsupportedCurrencyException(merchant, spec.platform(), spec.currency());
-        };
+        throw new UnsupportedCurrencyException(account, spec.platform(), spec.currency());
     }
 
     /**
-     * Числовой id валюты у площадки (viatrum: RUB = 1).
+     * Числовой id валюты у платформы (например, viatrum: RUB = 1).
      */
-    public static int numericId(Merchant merchant) {
-        MerchantSpec spec = MerchantCatalog.of(merchant);
-        if (spec.platform() == Platform.VIATRUM && spec.currency() == FiatCurrency.RUB) {
-            return 1;
+    public static int numericId(ProviderAccount account) {
+        ProviderAccountSpec spec = ProviderAccountCatalog.of(account);
+        if (spec.platform().currencyPolicy() instanceof CurrencyPolicy.NumericId numericPolicy) {
+            Integer id = numericPolicy.idOf(spec.currency());
+            if (id != null) {
+                return id;
+            }
         }
-        throw new UnsupportedCurrencyException(merchant, spec.platform(), spec.currency());
+        throw new UnsupportedCurrencyException(account, spec.platform(), spec.currency());
     }
 
     /**
-     * Проверка поддержки валюты для площадок, передающих валюту неявно
-     * (cube: суффикс идентификатора метода).
+     * Проверка поддержки валюты для платформ, передающих валюту неявно
+     * (cube: суффикс идентификатора метода и т. п.).
      */
-    public static void requireSupported(Merchant merchant) {
-        MerchantSpec spec = MerchantCatalog.of(merchant);
-        if (spec.currency() != FiatCurrency.RUB) {
-            throw new UnsupportedCurrencyException(merchant, spec.platform(), spec.currency());
+    public static void requireSupported(ProviderAccount account) {
+        ProviderAccountSpec spec = ProviderAccountCatalog.of(account);
+        if (!spec.platform().currencyPolicy().supports(spec.currency())) {
+            throw new UnsupportedCurrencyException(account, spec.platform(), spec.currency());
         }
     }
 }

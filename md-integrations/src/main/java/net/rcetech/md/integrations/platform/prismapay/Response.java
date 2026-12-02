@@ -3,14 +3,14 @@ package net.rcetech.md.integrations.platform.prismapay;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import net.rcetech.md.integrations.platform.MerchantDetailsResponse;
+import net.rcetech.md.integrations.platform.ProviderDetailsResponse;
 import net.rcetech.md.integrations.platform.ValidationResult;
 
 import java.util.Objects;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Response implements MerchantDetailsResponse {
+public class Response implements ProviderDetailsResponse {
 
     private String status;
 

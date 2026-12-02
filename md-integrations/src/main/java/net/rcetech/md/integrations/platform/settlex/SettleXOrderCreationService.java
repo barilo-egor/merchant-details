@@ -7,10 +7,10 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpClientErrorException;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.SettleXProperties;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
@@ -23,15 +23,15 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 @Slf4j
-public class SettleXOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class SettleXOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     protected final SettleXProperties settleXProperties;
 
     protected final CallbackConfig callbackConfig;
 
-    public SettleXOrderCreationService(Merchant merchant, RestClient restClient,
+    public SettleXOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                        SettleXProperties settleXProperties, CallbackConfig callbackConfig) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -40,7 +40,7 @@ public class SettleXOrderCreationService extends MerchantOrderCreationService<Re
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

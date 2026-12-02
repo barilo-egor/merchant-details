@@ -5,11 +5,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.Objects;
 import java.util.Optional;
 
-public abstract class UnwrappedCallback implements MerchantCallback {
+public abstract class UnwrappedCallback implements ProviderCallback {
 
     public abstract String getId();
 
-    public abstract MerchantOrderStatus getStatus();
+    public abstract ProviderOrderStatus getStatus();
 
     @Override
     @JsonIgnore
@@ -20,7 +20,7 @@ public abstract class UnwrappedCallback implements MerchantCallback {
     @Override
     @JsonIgnore
     public Optional<String> getStatusName() {
-        MerchantOrderStatus status = getStatus();
+        ProviderOrderStatus status = getStatus();
         if (Objects.isNull(status)) {
             return Optional.empty();
         }
@@ -30,7 +30,7 @@ public abstract class UnwrappedCallback implements MerchantCallback {
     @Override
     @JsonIgnore
     public Optional<String> getStatusDescription() {
-        MerchantOrderStatus status = getStatus();
+        ProviderOrderStatus status = getStatus();
         if (Objects.isNull(status)) {
             return Optional.empty();
         }

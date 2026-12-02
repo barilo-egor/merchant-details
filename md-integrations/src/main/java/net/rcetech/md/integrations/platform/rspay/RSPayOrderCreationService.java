@@ -9,14 +9,14 @@ import org.springframework.web.client.RestClient;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.meta.exception.BodyMappingException;
 import net.rcetech.md.meta.exception.ReceiptPreparationException;
 import net.rcetech.md.integrations.properties.RSPayProperties;
 import net.rcetech.md.integrations.service.SignatureService;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.core.JacksonException;
 
 import java.io.ByteArrayOutputStream;
@@ -32,17 +32,17 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class RSPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class RSPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     protected final RSPayProperties rsPayProperties;
 
     protected final CallbackConfig callbackConfig;
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     private final SignatureService signatureService;
 
-    public RSPayOrderCreationService(Merchant merchant, RestClient restClient, RSPayProperties rsPayProperties,
+    public RSPayOrderCreationService(ProviderAccount merchant, RestClient restClient, RSPayProperties rsPayProperties,
                                      CallbackConfig callbackConfig, SignatureService signatureService) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -52,7 +52,7 @@ public class RSPayOrderCreationService extends MerchantOrderCreationService<Resp
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

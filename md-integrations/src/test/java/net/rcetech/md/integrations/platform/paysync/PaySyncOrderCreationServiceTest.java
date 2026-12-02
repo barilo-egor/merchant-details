@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.PaySyncProperties;
@@ -60,7 +60,7 @@ class PaySyncOrderCreationServiceTest {
     @Test
     void shouldReturnCorrectHttpMethodAndMerchant() {
         assertEquals(HttpMethod.GET, service.method());
-        assertEquals(Merchant.PAYSYNC, service.getMerchant());
+        assertEquals(ProviderAccount.PAYSYNC, service.getMerchant());
     }
 
     @Test
@@ -75,7 +75,7 @@ class PaySyncOrderCreationServiceTest {
 
         assertTrue(resultOpt.isPresent());
         DetailsResponse response = resultOpt.get();
-        assertEquals(Merchant.PAYSYNC, response.getMerchant());
+        assertEquals(ProviderAccount.PAYSYNC, response.getMerchant());
         assertEquals("order-uuid-999", response.getMerchantOrderId());
         assertEquals("PAID", response.getMerchantOrderStatus());
         assertEquals("Sberbank", response.getBank());

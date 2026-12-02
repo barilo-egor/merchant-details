@@ -1,8 +1,8 @@
 package net.rcetech.md.integrations.platform.gambit;
 
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 
-public interface Method extends MerchantMethod {
+public interface Method extends ProviderMethod {
 
     String getMethodUid();
 

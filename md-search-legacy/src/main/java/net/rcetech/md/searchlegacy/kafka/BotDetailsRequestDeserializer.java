@@ -30,12 +30,12 @@ public class BotDetailsRequestDeserializer implements Deserializer<BotDetailsReq
                 var partitioned = request.getMethods().stream()
                         .collect(Collectors.partitioningBy(method -> Objects.nonNull(method.getMerchant())));
 
-                List<BotDetailsRequest.MerchantMethod> validMethods = partitioned.get(true);
-                List<BotDetailsRequest.MerchantMethod> invalidMethods = partitioned.get(false);
+                List<BotDetailsRequest.ProviderMethod> validMethods = partitioned.get(true);
+                List<BotDetailsRequest.ProviderMethod> invalidMethods = partitioned.get(false);
 
                 if (!invalidMethods.isEmpty()) {
                     invalidMethods.forEach(invalidMethod -> log.warn(
-                            "Найден не существующий Merchant enum в топике '{}'",
+                            "Найден не существующий ProviderAccount enum в топике '{}'",
                             topic
                     ));
                 }

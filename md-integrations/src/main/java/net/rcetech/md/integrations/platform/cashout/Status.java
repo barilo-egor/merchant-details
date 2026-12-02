@@ -3,11 +3,11 @@ package net.rcetech.md.integrations.platform.cashout;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 
 @AllArgsConstructor
 @Getter
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     PENDING("pending", "Создано"),
     PROCESSING("processing", "Платеж обрабатывается."),
     COMPLETED("completed", "Подтверждено"),

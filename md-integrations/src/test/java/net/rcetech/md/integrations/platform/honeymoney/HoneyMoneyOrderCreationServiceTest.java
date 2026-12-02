@@ -15,7 +15,7 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
@@ -55,7 +55,7 @@ class HoneyMoneyOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnHoneyMoney() {
-        assertEquals(Merchant.HONEY_MONEY, honeyMoneyOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.HONEY_MONEY, honeyMoneyOrderCreationService.getMerchant());
     }
 
     @EnumSource(Method.class)
@@ -123,7 +123,7 @@ class HoneyMoneyOrderCreationServiceTest {
         assertTrue(maybeResponse.isPresent());
         DetailsResponse actual = maybeResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.HONEY_MONEY, actual.getMerchant()),
+                () -> assertEquals(ProviderAccount.HONEY_MONEY, actual.getMerchant()),
                 () -> assertEquals(phoneNumber, actual.getDetails()),
                 () -> assertEquals(bankName, actual.getBank()),
                 () -> assertEquals(id.toString(), actual.getMerchantOrderId()),

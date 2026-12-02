@@ -10,11 +10,11 @@ import org.springframework.web.client.RestClient;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.meta.exception.BodyMappingException;
 import net.rcetech.md.integrations.properties.TronExProperties;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.core.JacksonException;
 
 import java.net.URI;
@@ -26,15 +26,15 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class TronExOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class TronExOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     protected final TronExProperties tronExProperties;
 
     protected final CallbackConfig callbackConfig;
 
-    public TronExOrderCreationService(Merchant merchant, RestClient restClient,
+    public TronExOrderCreationService(ProviderAccount merchant, RestClient restClient,
                                       TronExProperties tronExProperties, CallbackConfig callbackConfig) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -43,7 +43,7 @@ public class TronExOrderCreationService extends MerchantOrderCreationService<Res
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

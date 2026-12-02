@@ -2,7 +2,7 @@ package net.rcetech.md.integrations.platform.yolo;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 
 @Service
@@ -14,8 +14,8 @@ public class YoloSimCallbackDecryptService extends YoloCallbackDecryptService {
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.YOLO_SIM;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.YOLO_SIM;
     }
 
 }

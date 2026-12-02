@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.properties.OnlyPaysProperties;
@@ -33,7 +33,7 @@ class OnlyPaysOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnOnlyPays() {
-        assertEquals(Merchant.ONLY_PAYS, onlyPaysOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.ONLY_PAYS, onlyPaysOrderCreationService.getMerchant());
     }
 
     @Test
@@ -132,7 +132,7 @@ class OnlyPaysOrderCreationServiceTest {
         assertTrue(maybeResponse.isPresent());
         DetailsResponse actual = maybeResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.ONLY_PAYS, actual.getMerchant()),
+                () -> assertEquals(ProviderAccount.ONLY_PAYS, actual.getMerchant()),
                 () -> assertEquals(requisites, actual.getDetails()),
                 () -> assertEquals(bank, actual.getBank()),
                 () -> assertEquals(id, actual.getMerchantOrderId()),

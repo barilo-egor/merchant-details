@@ -1,9 +1,11 @@
 package net.rcetech.md.integrations.platform;
 
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
-import net.rcetech.md.meta.merchant.MerchantCatalog;
+import net.rcetech.md.meta.provider.ProviderAccountCatalog;
+import net.rcetech.md.meta.provider.ProviderAccountSpec;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.Provider;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.List;
 import java.util.Map;
@@ -11,23 +13,18 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Реестр площадок: у каждой площадки — свои методы и статусы. Данные о мерчанте
- * выводятся из справочника: площадка даёт полный набор, справочник может сузить
- * его ({@link MerchantCatalog#methodNames()}).
- * Выбор метода по категории для площадок с несколькими методами одной категории
- * задан явно ({@link #explicitCategoryMethods}) — порядок объявления констант
- * enum'а на результат не влияет.
+ * Реестр платформ: у каждой платформы — свои методы и статусы. Данные о кабинете
+ * выводятся из иерархии справочников: платформа даёт полный набор, кабинет может сузить
+ * его ({@code ProviderAccountSpec.methodNames()}).
+ * Выбор метода по категории для платформ с несколькими методами одной категории
+ * задан декларативно на {@code Platform} ({@link #explicitCategoryMethods}) — порядок
+ * объявления констант enum'а на результат не влияет.
  */
 @Component
 public class PlatformRegistry {
 
-    /** paybox: поиск идёт по версиям с чеками — задано явно, а не «последним в enum». */
-    private static final Map<RequestMethod, String> PAYBOX_CATEGORY_METHODS = Map.of(
-            RequestMethod.CARD, "CARD_RECEIPT",
-            RequestMethod.SBP, "SBP_RECEIPT");
-
-    public List<MerchantOrderStatus> statuses(Merchant merchant) {
-        return List.of(switch (MerchantCatalog.of(merchant).platform()) {
+    public List<ProviderOrderStatus> statuses(ProviderAccount merchant) {
+        return List.of(switch (ProviderAccountCatalog.of(merchant).platform()) {
             case ASGARD -> net.rcetech.md.integrations.platform.asgard.Status.values();
             case BAYPAY -> net.rcetech.md.integrations.platform.baypay.Status.values();
             case BITZONE -> net.rcetech.md.integrations.platform.bitzone.Status.values();
@@ -61,8 +58,9 @@ public class PlatformRegistry {
         });
     }
 
-    public List<MerchantMethod> methods(Merchant merchant) {
-        List<MerchantMethod> platformMethods = List.of(switch (MerchantCatalog.of(merchant).platform()) {
+    public List<ProviderMethod> methods(ProviderAccount merchant) {
+        ProviderAccountSpec spec = ProviderAccountCatalog.of(merchant);
+        List<ProviderMethod> platformMethods = List.of(switch (spec.platform()) {
             case ASGARD -> net.rcetech.md.integrations.platform.asgard.Method.values();
             case BAYPAY -> net.rcetech.md.integrations.platform.baypay.Method.values();
             case BITZONE -> net.rcetech.md.integrations.platform.bitzone.Method.values();
@@ -73,8 +71,8 @@ public class PlatformRegistry {
             case CUBE -> net.rcetech.md.integrations.platform.cube.Method.values();
             case EVOPAY -> net.rcetech.md.integrations.platform.evopay.Method.values();
             case FIATCUT -> net.rcetech.md.integrations.platform.fiatcut.Method.values();
-            // У gambit/hesoyam разные наборы методов (methodUid'ы) — разбиение по мерчанту.
-            case GAMBIT -> merchant == Merchant.HESOYAM || merchant == Merchant.HESOYAM_SIM
+            // У провайдеров gambit и hesoyam разные наборы методов (methodUid'ы) — разбиение по провайдеру.
+            case GAMBIT -> spec.provider() == Provider.HESOYAM
                     ? net.rcetech.md.integrations.platform.gambit.HesoyamMethod.values()
                     : net.rcetech.md.integrations.platform.gambit.GambitMethod.values();
             case GOATX -> net.rcetech.md.integrations.platform.goatx.Method.values();
@@ -97,19 +95,19 @@ public class PlatformRegistry {
             case WAT -> net.rcetech.md.integrations.platform.wat.Method.values();
             case YOLO -> net.rcetech.md.integrations.platform.yolo.Method.values();
         });
-        List<String> override = MerchantCatalog.of(merchant).methodNames();
+        List<String> override = spec.methodNames();
         if (override.isEmpty()) {
             return platformMethods;
         }
-        Map<String, MerchantMethod> byName = platformMethods.stream()
-                .collect(Collectors.toMap(MerchantMethod::name, Function.identity()));
+        Map<String, ProviderMethod> byName = platformMethods.stream()
+                .collect(Collectors.toMap(ProviderMethod::name, Function.identity()));
         return override.stream()
                 .map(name -> {
-                    MerchantMethod method = byName.get(name);
+                    ProviderMethod method = byName.get(name);
                     if (method == null) {
                         throw new IllegalStateException(
                                 "Метод %s из справочника отсутствует у площадки %s".formatted(
-                                        name, MerchantCatalog.of(merchant).platform()));
+                                        name, spec.platform()));
                     }
                     return method;
                 })
@@ -120,9 +118,7 @@ public class PlatformRegistry {
      * Явное соответствие «категория → метод» для площадок, у которых несколько методов
      * одной категории. Пусто — берётся первый метод категории в объявлении платформы.
      */
-    public Map<RequestMethod, String> explicitCategoryMethods(Merchant merchant) {
-        return MerchantCatalog.of(merchant).platform() == net.rcetech.md.meta.merchant.Platform.PAYBOX
-                ? PAYBOX_CATEGORY_METHODS
-                : Map.of();
+    public Map<RequestMethod, String> explicitCategoryMethods(ProviderAccount merchant) {
+        return ProviderAccountCatalog.of(merchant).platform().explicitCategoryMethods();
     }
 }

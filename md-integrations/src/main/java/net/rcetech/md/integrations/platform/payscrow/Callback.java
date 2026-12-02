@@ -2,14 +2,14 @@ package net.rcetech.md.integrations.platform.payscrow;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
-import net.rcetech.md.integrations.platform.MerchantCallback;
+import net.rcetech.md.integrations.platform.ProviderCallback;
 
 import java.util.Objects;
 import java.util.Optional;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Callback implements MerchantCallback {
+public class Callback implements ProviderCallback {
 
     private Payload payload;
 

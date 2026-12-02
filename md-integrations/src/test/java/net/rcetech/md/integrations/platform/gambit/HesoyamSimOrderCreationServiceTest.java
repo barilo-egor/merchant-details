@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.properties.HesoyamSimProperties;
 
@@ -28,7 +28,7 @@ class HesoyamSimOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnHesoyamSim() {
-        assertEquals(Merchant.HESOYAM_SIM, service().getMerchant());
+        assertEquals(ProviderAccount.HESOYAM_SIM, service().getMerchant());
     }
 
     @Test
@@ -53,7 +53,7 @@ class HesoyamSimOrderCreationServiceTest {
                 () -> assertEquals(Status.SUCCEEDED.name(), actual.getMerchantOrderStatus()),
                 () -> assertEquals("BEELINE", actual.getBank()),
                 () -> assertEquals("+79998887766", actual.getDetails()),
-                () -> assertEquals(Merchant.HESOYAM_SIM, actual.getMerchant())
+                () -> assertEquals(ProviderAccount.HESOYAM_SIM, actual.getMerchant())
         );
     }
 }

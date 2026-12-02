@@ -5,10 +5,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
@@ -21,15 +21,15 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
-public class CubeOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class CubeOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
-    private final Merchant merchant;
+    private final ProviderAccount merchant;
 
     protected final CubeProperties cubeProperties;
 
     protected final CallbackConfig callbackConfig;
 
-    public CubeOrderCreationService(Merchant merchant, RestClient restClient, CubeProperties cubeProperties,
+    public CubeOrderCreationService(ProviderAccount merchant, RestClient restClient, CubeProperties cubeProperties,
                                     CallbackConfig callbackConfig) {
         super(restClient, Response.class, Callback.class);
         this.merchant = merchant;
@@ -38,7 +38,7 @@ public class CubeOrderCreationService extends MerchantOrderCreationService<Respo
     }
 
     @Override
-    public Merchant getMerchant() {
+    public ProviderAccount getMerchant() {
         return merchant;
     }
 

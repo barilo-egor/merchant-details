@@ -22,7 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.net.URI;
 import java.util.Collection;
@@ -36,8 +36,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * Общий тест аккаунтов wat без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт wat попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт wat попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class WatAccountServiceTest {
@@ -72,19 +72,19 @@ class WatAccountServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = service(Merchant.WAT);
+        service = service(ProviderAccount.WAT);
         ReflectionTestUtils.setField(service, "requestService", requestService);
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertThat(service(merchant).getMerchant()).isEqualTo(merchant);
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void uriBuilderShouldBuildCorrectPath(Merchant merchant) {
+    void uriBuilderShouldBuildCorrectPath(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         UriBuilder uriBuilder = new DefaultUriBuilderFactory().builder();
 
@@ -96,7 +96,7 @@ class WatAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void headersShouldAddRequiredHeaders(Merchant merchant) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant) {
         when(watProperties.token()).thenReturn(TEST_TOKEN);
         HttpHeaders httpHeaders = new HttpHeaders();
 
@@ -108,7 +108,7 @@ class WatAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void buildResponseShouldMapResponseCorrectly(Merchant merchant) {
+    void buildResponseShouldMapResponseCorrectly(ProviderAccount merchant) {
         Response response = new Response();
         Response.Data data = new Response.Data();
         Response.Data.BankInfo bankInfo = new Response.Data.BankInfo();
@@ -134,7 +134,7 @@ class WatAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void makeCancelRequestShouldCallRequestServiceWithCorrectParams(Merchant merchant) {
+    void makeCancelRequestShouldCallRequestServiceWithCorrectParams(ProviderAccount merchant) {
         String orderId = "order-cancel-999";
         CancelOrderRequest cancelOrderRequest = new CancelOrderRequest();
         cancelOrderRequest.setOrderId(orderId);
@@ -164,7 +164,7 @@ class WatAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void deleteReceiptFinalStatusShouldDeleteReceiptFromAllFamilyFolders(Merchant merchant) {
+    void deleteReceiptFinalStatusShouldDeleteReceiptFromAllFamilyFolders(ProviderAccount merchant) {
         service(merchant).deleteReceipt("order-wat-777", Status.FINISHED.name());
 
         verify(receiptService).deleteReceipt(eq("order-wat-777"), folderNamesCaptor.capture());
@@ -173,7 +173,7 @@ class WatAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void deleteReceiptCanceledStatusShouldDeleteReceiptFromAllFamilyFolders(Merchant merchant) {
+    void deleteReceiptCanceledStatusShouldDeleteReceiptFromAllFamilyFolders(ProviderAccount merchant) {
         service(merchant).deleteReceipt("order-wat-777", Status.CANCELED.name());
 
         verify(receiptService).deleteReceipt(eq("order-wat-777"), anyCollection());
@@ -181,14 +181,14 @@ class WatAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"WAT", "WAT_PDF", "WAT_SIM"})
-    void deleteReceiptNonFinalStatusShouldNotDeleteReceipt(Merchant merchant) {
+    void deleteReceiptNonFinalStatusShouldNotDeleteReceipt(ProviderAccount merchant) {
         service(merchant).deleteReceipt("order-wat-777", Status.CLAIM.name());
 
         verify(receiptService, never()).deleteReceipt(anyString(), anyString());
         verify(receiptService, never()).deleteReceipt(anyString(), anyCollection());
     }
 
-    private WatOrderCreationService service(Merchant merchant) {
+    private WatOrderCreationService service(ProviderAccount merchant) {
         return new WatOrderCreationService(merchant, restClient, watProperties, callbackConfig, receiptService);
     }
 }

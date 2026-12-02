@@ -14,7 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Optional;
@@ -92,7 +92,7 @@ class CanPayOrderCreationTest {
 
         assertThat(result).isPresent();
         DetailsResponse detailsResponse = result.get();
-        assertThat(detailsResponse.getMerchant()).isEqualTo(Merchant.CANPAY);
+        assertThat(detailsResponse.getMerchant()).isEqualTo(ProviderAccount.CANPAY);
         assertThat(detailsResponse.getMerchantOrderId()).isEqualTo("canpay-order-777");
         assertThat(detailsResponse.getMerchantOrderStatus()).isEqualTo("PENDING");
         assertThat(detailsResponse.getDetails()).isEqualTo("https://example.com/checkout/canpay-order-777");
@@ -176,7 +176,7 @@ class CanPayOrderCreationTest {
 
     @Test
     void getMerchantShouldReturnCanPay() {
-        assertEquals(Merchant.CANPAY, canPayService.getMerchant());
+        assertEquals(ProviderAccount.CANPAY, canPayService.getMerchant());
     }
 
     private static class TestCanPayOrderCreationService extends CanPayOrderCreationService {

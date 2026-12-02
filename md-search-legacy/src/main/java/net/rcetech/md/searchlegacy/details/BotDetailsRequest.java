@@ -1,6 +1,6 @@
 package net.rcetech.md.searchlegacy.details;
 
-import net.rcetech.md.integrations.platform.MerchantMethod;
+import net.rcetech.md.integrations.platform.ProviderMethod;
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -10,7 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Collections;
 import java.util.List;
@@ -30,7 +30,7 @@ public class BotDetailsRequest implements DetailsRequest {
     @JsonAlias("chatId")
     protected String userId;
 
-    protected List<MerchantMethod> methods;
+    protected List<ProviderMethod> methods;
 
     protected String initiatorApp;
 
@@ -42,8 +42,8 @@ public class BotDetailsRequest implements DetailsRequest {
     protected String fiatCurrency;
 
     @JsonIgnore
-    public List<String> getMerchantMethod(Merchant merchant) {
-        for (MerchantMethod merchantMethod : methods) {
+    public List<String> getMerchantMethod(ProviderAccount merchant) {
+        for (ProviderMethod merchantMethod : methods) {
             if (merchantMethod.getMerchant().equals(merchant)) {
                 return merchantMethod.getMethods();
             }
@@ -55,9 +55,9 @@ public class BotDetailsRequest implements DetailsRequest {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class MerchantMethod {
+    public static class ProviderMethod {
 
-        private Merchant merchant;
+        private ProviderAccount merchant;
 
         private List<String> methods;
 

@@ -3,14 +3,14 @@ package net.rcetech.md.integrations.platform.canpay;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import net.rcetech.md.integrations.platform.MerchantDetailsResponse;
+import net.rcetech.md.integrations.platform.ProviderDetailsResponse;
 import net.rcetech.md.integrations.platform.ValidationResult;
 
 import java.util.Objects;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class Response implements MerchantDetailsResponse {
+public class Response implements ProviderDetailsResponse {
 
     private String id;
 

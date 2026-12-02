@@ -17,7 +17,7 @@ import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
@@ -64,7 +64,7 @@ class EvoPayOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnEvoPayMerchant() {
-        assertEquals(Merchant.EVO_PAY, evoPayOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.EVO_PAY, evoPayOrderCreationService.getMerchant());
     }
 
     @Test
@@ -143,7 +143,7 @@ class EvoPayOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse actual = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.EVO_PAY, actual.getMerchant()),
+                () -> assertEquals(ProviderAccount.EVO_PAY, actual.getMerchant()),
                 () -> assertEquals(id, actual.getMerchantOrderId()),
                 () -> assertEquals(status.name(), actual.getMerchantOrderStatus()),
                 () -> assertEquals(requisiteString, actual.getDetails()),
@@ -169,7 +169,7 @@ class EvoPayOrderCreationServiceTest {
         assertTrue(maybeRequisiteResponse.isPresent());
         DetailsResponse actual = maybeRequisiteResponse.get();
         assertAll(
-                () -> assertEquals(Merchant.EVO_PAY, actual.getMerchant()),
+                () -> assertEquals(ProviderAccount.EVO_PAY, actual.getMerchant()),
                 () -> assertEquals(id, actual.getMerchantOrderId()),
                 () -> assertEquals(status.name(), actual.getMerchantOrderStatus()),
                 () -> assertEquals(requisiteString, actual.getDetails()),

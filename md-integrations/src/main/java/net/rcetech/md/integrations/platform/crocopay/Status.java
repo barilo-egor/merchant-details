@@ -2,14 +2,14 @@ package net.rcetech.md.integrations.platform.crocopay;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import net.rcetech.md.integrations.platform.MerchantOrderStatus;
+import net.rcetech.md.integrations.platform.ProviderOrderStatus;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.ValueDeserializer;
 
 @Getter
 @AllArgsConstructor
-public enum Status implements MerchantOrderStatus {
+public enum Status implements ProviderOrderStatus {
     PENDING("Ожидание"),
     CANCELLED("Отменен"),
     SUCCESS("Платеж зачислен"),

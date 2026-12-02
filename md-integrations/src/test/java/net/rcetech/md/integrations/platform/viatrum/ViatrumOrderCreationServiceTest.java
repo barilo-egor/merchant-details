@@ -9,7 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.meta.exception.BodyMappingException;
@@ -44,7 +44,7 @@ class ViatrumOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnViatrum() {
-        assertEquals(Merchant.VIATRUM, viatrumOrderCreationService.getMerchant());
+        assertEquals(ProviderAccount.VIATRUM, viatrumOrderCreationService.getMerchant());
     }
 
     @Test
@@ -149,7 +149,7 @@ class ViatrumOrderCreationServiceTest {
                 () -> assertEquals("2200112233445566", detailsResponse.getDetails()),
                 () -> assertEquals("viatrum-tx-100", detailsResponse.getMerchantOrderId()),
                 () -> assertEquals(Status.PENDING.name(), detailsResponse.getMerchantOrderStatus()),
-                () -> assertEquals(Merchant.VIATRUM, detailsResponse.getMerchant()),
+                () -> assertEquals(ProviderAccount.VIATRUM, detailsResponse.getMerchant()),
                 () -> assertNull(detailsResponse.getQr())
         );
     }

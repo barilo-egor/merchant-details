@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.properties.BitBolideDeepLinkProperties;
 
@@ -18,7 +18,7 @@ public class BitBolideDeepLinkOrderCreationService extends PayBoxOrderCreationSe
 
     protected BitBolideDeepLinkOrderCreationService(@Qualifier("bitBolideRestClient") RestClient restClient,
                                                     BitBolideDeepLinkProperties bitBolideProperties) {
-        super(Merchant.BIT_BOLIDE_DEEP_LINK, restClient, bitBolideProperties);
+        super(ProviderAccount.BIT_BOLIDE_DEEP_LINK, restClient, bitBolideProperties);
         this.bitBolideProperties = bitBolideProperties;
     }
 
@@ -43,8 +43,8 @@ public class BitBolideDeepLinkOrderCreationService extends PayBoxOrderCreationSe
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.BIT_BOLIDE_DEEP_LINK;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.BIT_BOLIDE_DEEP_LINK;
     }
 
 }

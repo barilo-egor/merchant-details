@@ -9,9 +9,9 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.HttpServerErrorException;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
-import net.rcetech.md.integrations.platform.MerchantOrderCreationService;
+import net.rcetech.md.integrations.platform.ProviderOrderCreationService;
 import net.rcetech.md.integrations.platform.OrderCreationRequest;
 import net.rcetech.md.integrations.platform.PlatformCurrencies;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
@@ -30,7 +30,7 @@ import java.util.function.Predicate;
 
 @Service
 @Slf4j
-public class EvoPayOrderCreationService extends MerchantOrderCreationService<Response, Callback> {
+public class EvoPayOrderCreationService extends ProviderOrderCreationService<Response, Callback> {
 
     private static final String ENTRIES_FIELD = "entries";
 
@@ -99,8 +99,8 @@ public class EvoPayOrderCreationService extends MerchantOrderCreationService<Res
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.EVO_PAY;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.EVO_PAY;
     }
 
     @Override
@@ -138,7 +138,7 @@ public class EvoPayOrderCreationService extends MerchantOrderCreationService<Res
     @Override
     protected Optional<DetailsResponse> buildResponse(Response response) {
         DetailsResponse detailsResponse = new DetailsResponse();
-        detailsResponse.setMerchant(Merchant.EVO_PAY);
+        detailsResponse.setMerchant(ProviderAccount.EVO_PAY);
         detailsResponse.setBank(response.getRequisites().getRecipientBank());
         if (StringUtils.hasText(response.getRequisites().getRecipientCardNumber())) {
             detailsResponse.setDetails(response.getRequisites().getRecipientCardNumber());

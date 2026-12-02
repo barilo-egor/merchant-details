@@ -6,7 +6,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.properties.RSPayBTAccountProperties;
 import net.rcetech.md.integrations.service.SignatureService;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Тест аккаунта rs-pay-bt без собственного класса. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника,
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника,
  * RestClient — по url группы rs-pay.
  */
 @ExtendWith(MockitoExtension.class)
@@ -40,13 +40,13 @@ class RSPayBTAccountServiceTest {
     private SignatureService signatureService;
 
     private RSPayOrderCreationService service() {
-        return new RSPayOrderCreationService(Merchant.RS_PAY_BT, restClient,
+        return new RSPayOrderCreationService(ProviderAccount.RS_PAY_BT, restClient,
                 new RSPayBTAccountProperties(API_KEY, SECRET), callbackConfig, signatureService);
     }
 
     @Test
     void getMerchantShouldReturnRsPayBt() {
-        assertEquals(Merchant.RS_PAY_BT, service().getMerchant());
+        assertEquals(ProviderAccount.RS_PAY_BT, service().getMerchant());
     }
 
     @Test

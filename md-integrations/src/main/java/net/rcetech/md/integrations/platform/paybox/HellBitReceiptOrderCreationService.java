@@ -6,7 +6,7 @@ import net.rcetech.md.integrations.util.MultipartFormBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.properties.HellBitReceiptProperties;
 
 import java.net.URI;
@@ -18,7 +18,7 @@ public class HellBitReceiptOrderCreationService extends ReceiptOrderCreationServ
 
     protected HellBitReceiptOrderCreationService(@Qualifier("hellBitRestClient") RestClient restClient,
                                                  HellBitReceiptProperties hellBitProperties) {
-        super(Merchant.HELLBIT_RECEIPT, restClient, hellBitProperties);
+        super(ProviderAccount.HELLBIT_RECEIPT, restClient, hellBitProperties);
     }
 
     @Override
@@ -31,8 +31,8 @@ public class HellBitReceiptOrderCreationService extends ReceiptOrderCreationServ
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.HELLBIT_RECEIPT;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.HELLBIT_RECEIPT;
     }
 
 }

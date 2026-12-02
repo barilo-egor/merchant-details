@@ -1,71 +1,63 @@
 package net.rcetech.md.integrations.platform;
 
-import net.rcetech.md.meta.merchant.MerchantCatalog;
-import net.rcetech.md.meta.merchant.MerchantSpec;
-import net.rcetech.md.meta.merchant.Platform;
+import net.rcetech.md.meta.provider.CurrencyPolicy;
+import net.rcetech.md.meta.provider.ProviderAccountCatalog;
+import net.rcetech.md.meta.provider.ProviderAccountSpec;
 import org.junit.jupiter.api.Test;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Страж против «тихих» валют: у каждой пары «площадка + валюта» из справочника должно быть
- * явное решение в PlatformCurrencies. Для площадок с кодом валюты в запросе — code()
- * возвращает проводное значение; для площадок с числовым id (viatrum) — numericId();
- * для площадок с неявной валютой — requireSupported() пропускает и явно отмечает поддержанные.
+ * Страж против «тихих» валют: у каждого кабинета его валюта должна быть явно поддержана
+ * {@link CurrencyPolicy} его платформы ({@code Code} -> {@code code()}, {@code NumericId} -> {@code numericId()},
+ * {@code Implicit} -> {@code requireSupported()}).
  *
- * При добавлении мерчанта с новой валютой (например KZT) или новой площадки тест падает,
- * пока для площадки не внесены собранные у провайдера значения проводки (code()/numericId())
- * и не расширена requireSupported(). Новую площадку без кода валюты в запросе нужно
- * осознанно добавить в {@link #IMPLICIT_CURRENCY}.
+ * При добавлении кабинета с новой валютой (например KZT) тест падает, пока на нужной {@code Platform}
+ * не внесено проводное значение или не расширен список поддержанных валют.
  */
 class PlatformCurrenciesTest {
 
-    /** Площадки, передающие валюту числовым идентификатором через {@link PlatformCurrencies#numericId(Merchant)}. */
-    private static final Set<Platform> NUMERIC_ID_CURRENCY = Set.of(Platform.VIATRUM);
-
-    /**
-     * Площадки, у которых валюта передаётся неявно: cube — суффикс идентификатора метода,
-     * остальные — валюта определяется кабинетом/методом площадки и в запрос не подставляется.
-     */
-    private static final Set<Platform> IMPLICIT_CURRENCY = Set.of(
-            Platform.BAYPAY, Platform.BITZONE, Platform.CANPAY, Platform.CUBE, Platform.GOATX,
-            Platform.MANYPAY, Platform.NOROS, Platform.ONLYPAYS, Platform.PAYLEE, Platform.PAYSCROW,
-            Platform.SETTLEX, Platform.TRONEX, Platform.WAT, Platform.YOLO);
-
     @Test
-    void everyCatalogMerchantCurrencyPairShouldBeExplicitlySupported() {
+    void everyCatalogAccountCurrencyShouldBeExplicitlySupportedByItsPlatformPolicy() {
         List<String> unsupported = new ArrayList<>();
-        for (Merchant merchant : Merchant.values()) {
-            MerchantSpec spec = MerchantCatalog.of(merchant);
-            boolean decided;
-            if (NUMERIC_ID_CURRENCY.contains(spec.platform())) {
-                decided = doesNotThrow(() -> PlatformCurrencies.numericId(merchant));
-            } else if (IMPLICIT_CURRENCY.contains(spec.platform())) {
-                decided = doesNotThrow(() -> PlatformCurrencies.requireSupported(merchant));
-            } else {
-                decided = doesNotThrow(() -> PlatformCurrencies.code(merchant));
-            }
-            if (!decided) {
-                unsupported.add("%s (%s, %s)".formatted(merchant, spec.platform(), spec.currency()));
-            }
+        for (ProviderAccount account : ProviderAccount.values()) {
+            ProviderAccountSpec spec = ProviderAccountCatalog.of(account);
+            Optional<String> failure = switch (spec.platform().currencyPolicy()) {
+                case CurrencyPolicy.Code ignored -> runCatching(() -> PlatformCurrencies.code(account));
+                case CurrencyPolicy.NumericId ignored -> runCatching(() -> PlatformCurrencies.numericId(account));
+                case CurrencyPolicy.Implicit ignored -> runCatching(() -> PlatformCurrencies.requireSupported(account));
+            };
+            failure.ifPresent(reason -> unsupported.add(
+                    "%s (%s, %s): %s".formatted(account, spec.platform(), spec.currency(), reason)));
         }
         assertTrue(unsupported.isEmpty(),
-                "Пары «площадка + валюта» без явной поддержки в PlatformCurrencies — "
-                        + "внеси значения проводки (code()/numericId()) и расширь requireSupported(); "
-                        + "для площадки без кода валюты в запросе добавь её в IMPLICIT_CURRENCY: " + unsupported);
+                "Кабинеты с валютой, не поддержанной CurrencyPolicy их платформы: " + unsupported);
     }
 
-    private static boolean doesNotThrow(Runnable action) {
+    @Test
+    void mismatchedPolicyCallsShouldThrowUnsupportedCurrencyException() {
+        assertEquals("RUB", PlatformCurrencies.code(ProviderAccount.ASGARD));
+        assertEquals("rub", PlatformCurrencies.code(ProviderAccount.FIAT_CUT));
+        assertEquals(1, PlatformCurrencies.numericId(ProviderAccount.VIATRUM));
+
+        assertThrows(UnsupportedCurrencyException.class, () -> PlatformCurrencies.code(ProviderAccount.CUBE));
+        assertThrows(UnsupportedCurrencyException.class, () -> PlatformCurrencies.code(ProviderAccount.VIATRUM));
+        assertThrows(UnsupportedCurrencyException.class, () -> PlatformCurrencies.numericId(ProviderAccount.ASGARD));
+    }
+
+    private static Optional<String> runCatching(Runnable action) {
         try {
             action.run();
-            return true;
+            return Optional.empty();
         } catch (Throwable t) {
-            return false;
+            return Optional.of(t.getClass().getSimpleName() + ": " + t.getMessage());
         }
     }
 }

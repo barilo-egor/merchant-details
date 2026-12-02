@@ -16,7 +16,7 @@ import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.util.MultiValueMap;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.config.CallbackConfig;
 import net.rcetech.md.integrations.config.JsonMappers;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
@@ -38,8 +38,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Общий тест аккаунтов tronex без собственной логики. Сервис создаётся так же, как это
- * делает MerchantServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
- * Новый аккаунт tronex попадает сюда автоматически через {@code Merchant}.
+ * делает ProviderServiceFactory: мерчант в конструкторе, свойства — по префиксу справочника.
+ * Новый аккаунт tronex попадает сюда автоматически через {@code ProviderAccount}.
  */
 @ExtendWith(MockitoExtension.class)
 class TronExAccountServiceTest {
@@ -75,20 +75,20 @@ class TronExAccountServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = service(Merchant.TRON_EX_SIM);
+        service = service(ProviderAccount.TRON_EX_SIM);
         ReflectionTestUtils.setField(service, "requestService", requestService);
         ReflectionTestUtils.setField(service, "objectMapper", JsonMappers.create());
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"TRON_EX_BT", "TRON_EX_PDF", "TRON_EX_QR", "TRON_EX_SIM"})
-    void getMerchantShouldReturnMerchantFromConstructor(Merchant merchant) {
+    void getMerchantShouldReturnMerchantFromConstructor(ProviderAccount merchant) {
         assertThat(service(merchant).getMerchant()).isEqualTo(merchant);
     }
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"TRON_EX_BT", "TRON_EX_PDF", "TRON_EX_QR", "TRON_EX_SIM"})
-    void uriBuilderShouldBuildCorrectPath(Merchant merchant) {
+    void uriBuilderShouldBuildCorrectPath(ProviderAccount merchant) {
         OrderCreationRequest detailsRequest = new OrderCreationRequest();
         UriBuilder uriBuilder = new DefaultUriBuilderFactory().builder();
 
@@ -100,7 +100,7 @@ class TronExAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"TRON_EX_BT", "TRON_EX_PDF", "TRON_EX_QR", "TRON_EX_SIM"})
-    void headersShouldAddRequiredHeaders(Merchant merchant) {
+    void headersShouldAddRequiredHeaders(ProviderAccount merchant) {
         when(tronExProperties.key()).thenReturn(TEST_API_KEY);
         HttpHeaders httpHeaders = new HttpHeaders();
 
@@ -112,7 +112,7 @@ class TronExAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"TRON_EX_BT", "TRON_EX_PDF", "TRON_EX_QR", "TRON_EX_SIM"})
-    void bodyShouldBuildRequestCorrectly(Merchant merchant) {
+    void bodyShouldBuildRequestCorrectly(ProviderAccount merchant) {
         when(callbackConfig.getGatewayUrl()).thenReturn(GATEWAY_URL);
         when(callbackConfig.getCallbackSecret()).thenReturn(CALLBACK_SECRET);
 
@@ -132,7 +132,7 @@ class TronExAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"TRON_EX_BT", "TRON_EX_PDF", "TRON_EX_QR", "TRON_EX_SIM"})
-    void buildResponseShouldMapNonQrResponseCorrectly(Merchant merchant) {
+    void buildResponseShouldMapNonQrResponseCorrectly(ProviderAccount merchant) {
         Response response = new Response();
         Response.Data data = new Response.Data();
 
@@ -159,7 +159,7 @@ class TronExAccountServiceTest {
 
     @ParameterizedTest
     @EnumSource(mode = EnumSource.Mode.INCLUDE, names = {"TRON_EX_BT", "TRON_EX_PDF", "TRON_EX_QR", "TRON_EX_SIM"})
-    void buildResponseShouldMapQrResponseCorrectly(Merchant merchant) {
+    void buildResponseShouldMapQrResponseCorrectly(ProviderAccount merchant) {
         Response response = new Response();
         Response.Data data = new Response.Data();
 
@@ -241,7 +241,7 @@ class TronExAccountServiceTest {
         assertThat(headers.get("X-Api-Key")).containsExactly(TEST_API_KEY);
     }
 
-    private TronExOrderCreationService service(Merchant merchant) {
+    private TronExOrderCreationService service(ProviderAccount merchant) {
         return new TronExOrderCreationService(merchant, restClient, tronExProperties, callbackConfig);
     }
 }

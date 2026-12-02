@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.properties.HellBitProperties;
 
@@ -18,7 +18,7 @@ public class HellBitOrderCreationService extends PayBoxOrderCreationService {
 
     protected HellBitOrderCreationService(@Qualifier("hellBitRestClient") RestClient restClient,
                                           HellBitProperties hellBitProperties) {
-        super(Merchant.HELLBIT, restClient, hellBitProperties);
+        super(ProviderAccount.HELLBIT, restClient, hellBitProperties);
         this.hellBitProperties = hellBitProperties;
     }
 
@@ -50,8 +50,8 @@ public class HellBitOrderCreationService extends PayBoxOrderCreationService {
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.HELLBIT;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.HELLBIT;
     }
 
 }

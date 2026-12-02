@@ -10,15 +10,15 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.grpc.server.service.GrpcService;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.util.StringUtils;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.app.grpc.generated.*;
 import net.rcetech.md.integrations.platform.CancelOrderRequest;
 import net.rcetech.md.search.dto.ApiDetailsRequest;
 import net.rcetech.md.meta.detailsapi.dto.ApiDetailsResponse;
 import net.rcetech.md.meta.detailsapi.enums.RequestMethod;
 import net.rcetech.md.app.mapper.GrpcValidator;
-import net.rcetech.md.search.service.ApiMerchantDetailsService;
-import net.rcetech.md.meta.exception.MerchantMethodNotFoundException;
+import net.rcetech.md.search.service.ApiProviderDetailsService;
+import net.rcetech.md.meta.exception.ProviderMethodNotFoundException;
 import net.rcetech.md.meta.exception.ServiceUnavailableException;
 import net.rcetech.md.app.mapper.ApiDetailsRequestMapper;
 import net.rcetech.md.integrations.platform.PlatformService;
@@ -36,14 +36,14 @@ public class ApiDetailsRequestControllerGrpc extends ApiDetailsRequestServiceGrp
     private static final String MDC_KEY_LOG_DEST = "logDest";
     private static final String MDC_VALUE_API = "api";
 
-    private final ApiMerchantDetailsService merchantDetailsService;
+    private final ApiProviderDetailsService merchantDetailsService;
     private final ApiDetailsRequestMapper mapper;
     private final ThreadPoolTaskExecutor detailsRequestSearchExecutorApi;
     private final PlatformService platformService;
     private final RequestMethodService requestMethodService;
 
     public ApiDetailsRequestControllerGrpc(
-            ApiMerchantDetailsService merchantDetailsService,
+            ApiProviderDetailsService merchantDetailsService,
             @Qualifier("detailsRequestSearchExecutorApi") ThreadPoolTaskExecutor detailsRequestSearchExecutorApi,
             ApiDetailsRequestMapper mapper,
             PlatformService platformService,
@@ -58,7 +58,7 @@ public class ApiDetailsRequestControllerGrpc extends ApiDetailsRequestServiceGrp
     @Override
     public void cancelOrderRequest(ApiCancelOrderRequestGrpc requestGrpc, StreamObserver<Empty> responseObserver) {
         try (var ignored = MDC.putCloseable(MDC_KEY_LOG_DEST, MDC_VALUE_API)) {
-            Merchant merchant;
+            ProviderAccount merchant;
             try {
                 merchant = parseMerchant(requestGrpc.getMerchant());
             } catch (IllegalArgumentException e) {
@@ -90,7 +90,7 @@ public class ApiDetailsRequestControllerGrpc extends ApiDetailsRequestServiceGrp
                 platformService.cancelOrder(merchant, domainRequest);
                 responseObserver.onNext(Empty.getDefaultInstance());
                 responseObserver.onCompleted();
-            } catch (MerchantMethodNotFoundException | IllegalArgumentException e) {
+            } catch (ProviderMethodNotFoundException | IllegalArgumentException e) {
                 log.error("Некорректный метод в запросе отмены ордера для мерчанта {}: {}", merchant, e.getMessage(), e);
                 responseObserver.onError(Status.INVALID_ARGUMENT
                         .withDescription(e.getMessage())
@@ -151,14 +151,14 @@ public class ApiDetailsRequestControllerGrpc extends ApiDetailsRequestServiceGrp
         }
     }
 
-    private Merchant parseMerchant(String merchantName) {
+    private ProviderAccount parseMerchant(String merchantName) {
         if (!StringUtils.hasText(merchantName)) {
-            throw new IllegalArgumentException("Merchant name is empty");
+            throw new IllegalArgumentException("ProviderAccount name is empty");
         }
-        return Merchant.valueOf(merchantName);
+        return ProviderAccount.valueOf(merchantName);
     }
 
-    private CancelOrderRequest toCancelOrderRequest(Merchant merchant, ApiCancelOrderRequestGrpc requestGrpc) {
+    private CancelOrderRequest toCancelOrderRequest(ProviderAccount merchant, ApiCancelOrderRequestGrpc requestGrpc) {
         RequestMethod requestMethod;
         try {
             requestMethod = RequestMethod.valueOf(requestGrpc.getMethod());
@@ -180,7 +180,7 @@ public class ApiDetailsRequestControllerGrpc extends ApiDetailsRequestServiceGrp
                 : "";
 
         return DetailsResponseGrpc.newBuilder()
-                .setMerchant(Merchant.LOTRIEN.name())
+                .setMerchant(ProviderAccount.LOTRIEN.name())
                 .setOrderId(UUID.randomUUID().toString())
                 .setOrderStatus(CREATED.name())
                 .setDetails(DetailsGrpc.newBuilder()

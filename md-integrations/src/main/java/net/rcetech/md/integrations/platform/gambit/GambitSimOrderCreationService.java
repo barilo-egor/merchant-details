@@ -4,7 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.properties.GambitSimProperties;
 
@@ -16,7 +16,7 @@ public class GambitSimOrderCreationService extends GambitOrderCreationService {
 
     protected GambitSimOrderCreationService(@Qualifier("gambitSimRestClient") RestClient gambitSimRestClient,
                                             GambitSimProperties gambitSimProperties) {
-        super(Merchant.GAMBIT_SIM, gambitSimRestClient, gambitSimProperties);
+        super(ProviderAccount.GAMBIT_SIM, gambitSimRestClient, gambitSimProperties);
     }
 
     @Override
@@ -33,8 +33,8 @@ public class GambitSimOrderCreationService extends GambitOrderCreationService {
     }
 
     @Override
-    public Merchant getMerchant() {
-        return Merchant.GAMBIT_SIM;
+    public ProviderAccount getMerchant() {
+        return ProviderAccount.GAMBIT_SIM;
     }
 
 }

@@ -1,13 +1,13 @@
 package net.rcetech.md.integrations.platform.bridgepay;
 
 import lombok.Data;
-import net.rcetech.md.integrations.platform.MerchantCallback;
+import net.rcetech.md.integrations.platform.ProviderCallback;
 
 import java.util.Objects;
 import java.util.Optional;
 
 @Data
-public class BridgeCallback implements MerchantCallback {
+public class BridgeCallback implements ProviderCallback {
 
     private InvoiceDTO invoice;
 

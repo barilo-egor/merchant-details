@@ -6,7 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import net.rcetech.md.integrations.platform.DetailsResponse;
 import net.rcetech.md.integrations.properties.HellBitProperties;
 
@@ -28,7 +28,7 @@ class HellBitOrderCreationServiceTest {
 
     @Test
     void getMerchantShouldReturnHellBit() {
-        assertEquals(Merchant.HELLBIT, service.getMerchant());
+        assertEquals(ProviderAccount.HELLBIT, service.getMerchant());
     }
 
     @Test
@@ -47,7 +47,7 @@ class HellBitOrderCreationServiceTest {
                 () -> assertEquals("+79991112233", detailsResponse.getDetails()),
                 () -> assertEquals("101", detailsResponse.getMerchantOrderId()),
                 () -> assertEquals(Status.PROCESS.name(), detailsResponse.getMerchantOrderStatus()),
-                () -> assertEquals(Merchant.HELLBIT, detailsResponse.getMerchant()),
+                () -> assertEquals(ProviderAccount.HELLBIT, detailsResponse.getMerchant()),
                 () -> assertNull(detailsResponse.getQr())
         );
     }
@@ -68,7 +68,7 @@ class HellBitOrderCreationServiceTest {
                 () -> assertEquals("2200123412341234", detailsResponse.getDetails()),
                 () -> assertEquals("102", detailsResponse.getMerchantOrderId()),
                 () -> assertEquals(Status.PROCESS.name(), detailsResponse.getMerchantOrderStatus()),
-                () -> assertEquals(Merchant.HELLBIT, detailsResponse.getMerchant()),
+                () -> assertEquals(ProviderAccount.HELLBIT, detailsResponse.getMerchant()),
                 () -> assertNull(detailsResponse.getQr())
         );
     }

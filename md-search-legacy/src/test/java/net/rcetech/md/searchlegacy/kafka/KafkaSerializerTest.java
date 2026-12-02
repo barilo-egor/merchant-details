@@ -12,7 +12,7 @@ class KafkaSerializerTest {
 
     @Test
     void serializeShouldReturnEmptyArrayIfEventIsNull() {
-        try (var serializer = new MerchantDetailsReceiveEventSerializer()) {
+        try (var serializer = new ProviderDetailsReceiveEventSerializer()) {
             assertEquals(0, serializer.serialize("", null).length);
         }
     }
@@ -23,9 +23,9 @@ class KafkaSerializerTest {
             """)
     @ParameterizedTest
     void serializerShouldSerialize(String expected, Integer amount) {
-        var event = new MerchantDetailsReceiveEvent();
+        var event = new ProviderDetailsReceiveEvent();
         event.setRequestedAmount(amount);
-        try (var serializer = new MerchantDetailsReceiveEventSerializer()) {
+        try (var serializer = new ProviderDetailsReceiveEventSerializer()) {
             assertEquals(expected, new String(serializer.serialize("topic", event), StandardCharsets.UTF_8));
         }
     }
