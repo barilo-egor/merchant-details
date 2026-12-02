@@ -51,8 +51,9 @@ public class MerchantConfigService {
     public void init() {
         // Мерчанты, удалённые из enum (переименования), остаются строками в таблице:
         // @Enumerated(STRING) не смапит старое имя и чтение списка конфигов упадёт.
-        // Чистим такие строки до создания отсутствующих и до любых чтений.
-        int deleted = repository.deleteAllByMerchantNotIn(List.of(Merchant.values()));
+        // Чистим такие строки (включая связи в join-таблицах без ON DELETE CASCADE)
+        // до создания отсутствующих и до любых чтений.
+        int deleted = deleteRemovedMerchantConfigs();
         if (deleted > 0) {
             log.warn("Удалены конфиги мерчантов, отсутствующих в enum: {}", deleted);
         }
@@ -62,6 +63,14 @@ public class MerchantConfigService {
                 create(merchant);
             }
         }
+    }
+
+    private int deleteRemovedMerchantConfigs() {
+        List<Merchant> merchants = List.of(Merchant.values());
+        List<String> merchantNames = merchants.stream().map(Enum::name).toList();
+        repository.deleteSuccessStatusLinksByMerchantNotIn(merchantNames);
+        repository.deleteConfirmConfigLinksByMerchantNotIn(merchantNames);
+        return repository.deleteAllByMerchantNotIn(merchants);
     }
 
     private void create(Merchant merchant) {
@@ -246,7 +255,7 @@ public class MerchantConfigService {
 
     @Transactional
     public void deleteAllByMerchantNotExist() {
-        repository.deleteAllByMerchantNotIn(List.of(Merchant.values()));
+        deleteRemovedMerchantConfigs();
     }
 
     @Transactional
